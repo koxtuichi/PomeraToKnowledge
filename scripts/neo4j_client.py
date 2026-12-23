@@ -122,20 +122,28 @@ class Neo4jClient:
         return len(nodes)
 
     def upsert_node_batch_simple(self, nodes: list) -> int:
-        """APOC不要版: ノードを一括 MERGE する。ラベルは固定 :Node のみ。"""
+        """APOC不要版: ノードを一括 MERGE する。動的にラベルを付与する。"""
         count = 0
         with self._driver.session() as session:
             for node in nodes:
                 nid = node.get("id")
+                ntype = node.get("type", "Unknown")
                 if not nid:
                     continue
                 props = self._serialize_props(
                     {k: v for k, v in node.items() if k != "id"}
                 )
+                
+                # Cypher injection vulnerability mitigation: sanitize ntype
+                ntype_safe = "".join(c for c in ntype if c.isalnum() or c == "_")
+                if not ntype_safe:
+                    ntype_safe = "Unknown"
+
                 session.run(
-                    """
-                    MERGE (n:Node {id: $id})
+                    f"""
+                    MERGE (n {{id: $id}})
                     SET n += $props
+                    SET n:`{ntype_safe}`
                     """,
                     id=nid,
                     props=props,
@@ -144,9 +152,7 @@ class Neo4jClient:
         return count
 
     def upsert_edge_batch_simple(self, edges: list) -> int:
-        """エッジを一括 MERGE する。リレーションタイプは固定 RELATED_TO。
-        
-        エッジの type プロパティは rel.type に保持する。
+        """エッジを一括 MERGE する。動的にリレーションタイプを付与する。
         """
         count = 0
         with self._driver.session() as session:
@@ -159,16 +165,20 @@ class Neo4jClient:
                 props = self._serialize_props(
                     {k: v for k, v in edge.items() if k not in ("source", "target")}
                 )
+                
+                rel_type_safe = "".join(c for c in rel_type if c.isalnum() or c == "_")
+                if not rel_type_safe:
+                    rel_type_safe = "RELATED_TO"
+
                 session.run(
-                    """
-                    MATCH (a:Node {id: $source})
-                    MATCH (b:Node {id: $target})
-                    MERGE (a)-[r:RELATED_TO {source: $source, target: $target, rel_type: $rel_type}]->(b)
+                    f"""
+                    MATCH (a {{id: $source}})
+                    MATCH (b {{id: $target}})
+                    MERGE (a)-[r:`{rel_type_safe}` {{source: $source, target: $target}}]->(b)
                     SET r += $props
                     """,
                     source=source,
                     target=target,
-                    rel_type=rel_type,
                     props=props,
                 )
                 count += 1
@@ -206,8 +216,8 @@ class Neo4jClient:
             # 今日言及された感情ノード → active_sentiment を sentiment 水準に戻す
             session.run(
                 """
-                MATCH (n:Node)
-                WHERE n.type = '感情' AND n.id IN $mentioned_ids
+                MATCH (n:`感情`)
+                WHERE n.id IN $mentioned_ids
                 SET n.active_sentiment = n.sentiment
                 """,
                 mentioned_ids=mentioned_ids,
@@ -217,9 +227,8 @@ class Neo4jClient:
             for category, rate in decay_rates.items():
                 session.run(
                     """
-                    MATCH (n:Node)
-                    WHERE n.type = '感情'
-                      AND n.emotion_category = $category
+                    MATCH (n:`感情`)
+                    WHERE n.emotion_category = $category
                       AND NOT n.id IN $mentioned_ids
                     SET n.active_sentiment = round(
                         coalesce(n.active_sentiment, n.sentiment, 0.0) * (1.0 - $rate),
@@ -249,9 +258,9 @@ class Neo4jClient:
             # ノード減衰（日記型除く）
             session.run(
                 """
-                MATCH (n:Node)
+                MATCH (n)
                 WHERE NOT n.id IN $mentioned_ids
-                  AND n.type <> '日記'
+                  AND NOT '日記' IN labels(n)
                 SET n.weight = CASE
                     WHEN coalesce(n.weight, 1.0) - $decay < $min_weight THEN $min_weight
                     ELSE round(coalesce(n.weight, 1.0) - $decay, 4)
@@ -298,7 +307,7 @@ class Neo4jClient:
         with self._driver.session() as session:
             # ノード取得
             node_result = session.run(
-                "MATCH (n:Node) RETURN properties(n) AS props ORDER BY n.id"
+                "MATCH (n) RETURN properties(n) AS props ORDER BY n.id"
             )
             for record in node_result:
                 raw = dict(record["props"])
@@ -312,7 +321,7 @@ class Neo4jClient:
             # エッジ取得
             edge_result = session.run(
                 """
-                MATCH (a:Node)-[r:RELATED_TO]->(b:Node)
+                MATCH (a)-[r]->(b)
                 RETURN properties(r) AS props
                 ORDER BY r.source, r.target
                 """
@@ -348,13 +357,13 @@ class Neo4jClient:
 
     def count_nodes(self) -> int:
         with self._driver.session() as session:
-            result = session.run("MATCH (n:Node) RETURN count(n) AS cnt")
+            result = session.run("MATCH (n) RETURN count(n) AS cnt")
             return result.single()["cnt"]
 
     def count_edges(self) -> int:
         with self._driver.session() as session:
             result = session.run(
-                "MATCH (:Node)-[r:RELATED_TO]->(:Node) RETURN count(r) AS cnt"
+                "MATCH ()-[r]->() RETURN count(r) AS cnt"
             )
             return result.single()["cnt"]
 

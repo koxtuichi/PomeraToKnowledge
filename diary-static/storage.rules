@@ -1,0 +1,9 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /diary-images/{allPaths=**} {
+      // 誰でも読み書き可能（パスワード保護はJSで行う）
+      allow read, write: if true;
+    }
+  }
+}

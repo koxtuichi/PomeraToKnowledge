@@ -89,7 +89,6 @@ jobs:
           git add sprites/characters/nodes/ || true
           git add daily_graph.json || true
           git add daily_report.md || true
-          git add story_drafts/ || true
           git add sync_history.txt || true
           git add finance_report.json || true
           git add finance_context.json || true

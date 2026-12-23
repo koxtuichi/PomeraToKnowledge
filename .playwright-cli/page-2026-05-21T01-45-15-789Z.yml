@@ -1,0 +1,151 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - generic [ref=e6]: Pomera Thought World
+    - generic [ref=e7]:
+      - generic [ref=e8]:
+        - generic [ref=e9]: "72"
+        - generic [ref=e10]: 表示
+      - generic [ref=e11]:
+        - generic [ref=e12]: "25"
+        - generic [ref=e13]: 関係
+      - generic [ref=e14]:
+        - generic [ref=e15]: "543"
+        - generic [ref=e16]: 全ノード
+      - generic [ref=e17]:
+        - generic [ref=e18]: "51"
+        - generic [ref=e19]: 未解決
+      - generic [ref=e20]:
+        - generic [ref=e21]: "2"
+        - generic [ref=e22]: 強い感情
+    - generic [ref=e23]: neo4j / 2026-05-09 07:30
+  - generic [ref=e24]:
+    - complementary [ref=e25]:
+      - generic [ref=e26]:
+        - generic [ref=e27]: 文脈
+        - generic [ref=e28]:
+          - button "すべて" [ref=e29] [cursor=pointer]
+          - button "私事" [ref=e30] [cursor=pointer]
+          - button "Knowbe" [ref=e31] [cursor=pointer]
+          - button "Saiteki" [ref=e32] [cursor=pointer]
+          - button "共有" [ref=e33] [cursor=pointer]
+      - generic [ref=e34]:
+        - generic [ref=e35]: 種別
+        - generic [ref=e36]:
+          - button "すべて" [ref=e37] [cursor=pointer]
+          - button "タスク" [ref=e38] [cursor=pointer]
+          - button "人物" [ref=e39] [cursor=pointer]
+          - button "知見" [ref=e40] [cursor=pointer]
+          - button "感情" [ref=e41] [cursor=pointer]
+          - button "出来事" [ref=e42] [cursor=pointer]
+          - button "目標" [ref=e43] [cursor=pointer]
+          - button "場所" [ref=e44] [cursor=pointer]
+      - generic [ref=e45]:
+        - generic [ref=e46]: エリア
+        - generic [ref=e47]:
+          - generic [ref=e48]:
+            - generic [ref=e50]: プライベート
+            - generic [ref=e51]: "16"
+          - generic [ref=e52]:
+            - generic [ref=e54]: Knowbe
+            - generic [ref=e55]: "11"
+          - generic [ref=e56]:
+            - generic [ref=e58]: Saiteki
+            - generic [ref=e59]: "7"
+          - generic [ref=e60]:
+            - generic [ref=e62]: 共有
+            - generic [ref=e63]: "38"
+      - generic [ref=e64]:
+        - generic [ref=e65]: 種別分布
+        - generic [ref=e66]:
+          - generic [ref=e67]:
+            - generic [ref=e68]: タスク
+            - generic [ref=e71]: "51"
+          - generic [ref=e72]:
+            - generic [ref=e73]: 人物
+            - generic [ref=e76]: "8"
+          - generic [ref=e77]:
+            - generic [ref=e78]: 知見
+            - generic [ref=e81]: "5"
+          - generic [ref=e82]:
+            - generic [ref=e83]: 感情
+            - generic [ref=e86]: "3"
+          - generic [ref=e87]:
+            - generic [ref=e88]: 出来事
+            - generic [ref=e91]: "2"
+          - generic [ref=e92]:
+            - generic [ref=e93]: 目標
+            - generic [ref=e96]: "2"
+          - generic [ref=e97]:
+            - generic [ref=e98]: 場所
+            - generic [ref=e101]: "1"
+    - main [ref=e102]:
+      - generic:
+        - generic: 72 nodes
+        - generic: Neo4j
+    - complementary [ref=e105]:
+      - generic [ref=e106]:
+        - generic [ref=e107]: 選択中
+        - generic [ref=e108]:
+          - generic [ref=e109]: タスク / 共有
+          - heading "Vertlexでの学習実行" [level=2] [ref=e110]
+          - paragraph [ref=e111]: 鈴木さんの資料に基づきGemini 3.0 flashの学習を行い、完了後に連絡する。
+          - generic [ref=e112]:
+            - generic [ref=e113]:
+              - generic [ref=e114]: 進行中
+              - generic [ref=e115]: 状態
+            - generic [ref=e116]:
+              - generic [ref=e117]: 2026-02-17
+              - generic [ref=e118]: 日付
+            - generic [ref=e119]:
+              - generic [ref=e120]: "6.95"
+              - generic [ref=e121]: Weight
+            - generic [ref=e122]:
+              - generic [ref=e123]: "0"
+              - generic [ref=e124]: Sentiment
+      - generic [ref=e125]:
+        - generic [ref=e126]:
+          - text: 注目ノード
+          - generic [ref=e127]: "14"
+        - generic [ref=e128]:
+          - button "Vertlexでの学習実行 タスク / 共有 / score 8.286" [ref=e129] [cursor=pointer]:
+            - strong [ref=e130]: Vertlexでの学習実行
+            - generic [ref=e131]: タスク / 共有 / score 8.286
+          - button "読みたい本の整理と読書 タスク / 共有 / score 8.2" [ref=e132] [cursor=pointer]:
+            - strong [ref=e133]: 読みたい本の整理と読書
+            - generic [ref=e134]: タスク / 共有 / score 8.2
+          - button "5時間かけた高品質なモンスター描画の制作 タスク / 共有 / score 8.2" [ref=e135] [cursor=pointer]:
+            - strong [ref=e136]: 5時間かけた高品質なモンスター描画の制作
+            - generic [ref=e137]: タスク / 共有 / score 8.2
+          - button "毎日のモンスター描画 タスク / 共有 / score 8.2" [ref=e138] [cursor=pointer]:
+            - strong [ref=e139]: 毎日のモンスター描画
+            - generic [ref=e140]: タスク / 共有 / score 8.2
+          - button "ナレッジ蓄積テンプレートの用意 タスク / Saiteki / score 8.2" [ref=e141] [cursor=pointer]:
+            - strong [ref=e142]: ナレッジ蓄積テンプレートの用意
+            - generic [ref=e143]: タスク / Saiteki / score 8.2
+          - button "確定申告の推進 タスク / 私事 / score 7.874" [ref=e144] [cursor=pointer]:
+            - strong [ref=e145]: 確定申告の推進
+            - generic [ref=e146]: タスク / 私事 / score 7.874
+          - button "フロントエンド版管理画面定義の検討 タスク / Knowbe / score 7.15" [ref=e147] [cursor=pointer]:
+            - strong [ref=e148]: フロントエンド版管理画面定義の検討
+            - generic [ref=e149]: タスク / Knowbe / score 7.15
+          - button "開米さんの作業状況確認 タスク / 共有 / score 6.897" [ref=e150] [cursor=pointer]:
+            - strong [ref=e151]: 開米さんの作業状況確認
+            - generic [ref=e152]: タスク / 共有 / score 6.897
+          - button "Saitekiオンライン飲み会（2/20） 出来事 / 共有 / score 6.742" [ref=e153] [cursor=pointer]:
+            - strong [ref=e154]: Saitekiオンライン飲み会（2/20）
+            - generic [ref=e155]: 出来事 / 共有 / score 6.742
+          - button "年内体重75kg切り 目標 / 共有 / score 6.6" [ref=e156] [cursor=pointer]:
+            - strong [ref=e157]: 年内体重75kg切り
+            - generic [ref=e158]: 目標 / 共有 / score 6.6
+          - button "3月分カード請求額の確認 タスク / 私事 / score 5.917" [ref=e159] [cursor=pointer]:
+            - strong [ref=e160]: 3月分カード請求額の確認
+            - generic [ref=e161]: タスク / 私事 / score 5.917
+          - button "電子サイン案件の振り返り タスク / Knowbe / score 5.75" [ref=e162] [cursor=pointer]:
+            - strong [ref=e163]: 電子サイン案件の振り返り
+            - generic [ref=e164]: タスク / Knowbe / score 5.75
+          - button "YouTube登録者増加の喜び 感情 / 共有 / score 5.54" [ref=e165] [cursor=pointer]:
+            - strong [ref=e166]: YouTube登録者増加の喜び
+            - generic [ref=e167]: 感情 / 共有 / score 5.54
+          - button "江頭さんとの1on1参加 タスク / Knowbe / score 5.35" [ref=e168] [cursor=pointer]:
+            - strong [ref=e169]: 江頭さんとの1on1参加
+            - generic [ref=e170]: タスク / Knowbe / score 5.35

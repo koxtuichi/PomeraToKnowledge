@@ -180,66 +180,7 @@ def load_writing_style() -> str:
         return ""
 
 
-def load_knowledge_graph() -> Optional[Dict[str, Any]]:
-    """ナレッジグラフを読み込む。"""
-    if not os.path.exists(MASTER_GRAPH_PATH):
-        print("⚠️ ナレッジグラフが見つかりません。草案のみで記事を生成します。")
-        return None
-    
-    try:
-        with open(MASTER_GRAPH_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception as e:
-        print(f"⚠️ ナレッジグラフの読み込みに失敗: {e}")
-        return None
-
-
-def extract_blog_context(graph: Dict[str, Any]) -> str:
-    """ナレッジグラフからブログ記事に役立つコンテキストを抽出する。
-
-    最近の知見・感情・タスクの傾向から、記事の切り口に使える情報を提供する。
-    """
-    nodes = graph.get("nodes", [])
-    
-    # 知見からテーマを抽出
-    insights = [n for n in nodes if n.get("type") == "知見"]
-    insights_sorted = sorted(insights, key=lambda x: x.get("last_seen", ""), reverse=True)[:8]
-    
-    # 感情の傾向を抽出
-    emotions = [n for n in nodes if n.get("type") == "感情"]
-    emotions_sorted = sorted(emotions, key=lambda x: x.get("last_seen", ""), reverse=True)[:5]
-    
-    # タスクの傾向を抽出
-    tasks = [n for n in nodes if n.get("type") == "タスク"]
-    tasks_sorted = sorted(tasks, key=lambda x: x.get("last_seen", ""), reverse=True)[:5]
-    
-    context = "### 筆者の最近の関心事（記事に深みを持たせるための背景情報）\n"
-    
-    if insights_sorted:
-        context += "\n**最近の気づき:**\n"
-        for i in insights_sorted:
-            label = i.get('label', '')
-            detail = i.get('detail', '')
-            if detail:
-                context += f"- {label}: {detail[:80]}\n"
-            else:
-                context += f"- {label}\n"
-    
-    if emotions_sorted:
-        context += "\n**最近の感情傾向:**\n"
-        for e in emotions_sorted:
-            label = e.get('label', '')
-            sentiment = e.get('sentiment', 0)
-            tone = "ポジティブ" if sentiment > 0 else "ネガティブ" if sentiment < 0 else "ニュートラル"
-            context += f"- {label}（{tone}）\n"
-    
-    if tasks_sorted:
-        context += "\n**最近取り組んでいること:**\n"
-        for t in tasks_sorted:
-            label = t.get('label', '')
-            context += f"- {label}\n"
-    
-    return context
+from neo4j_blog_queries import Neo4jBlogContextClient
 
 
 def parse_blog_memo(memo_text: str) -> Dict[str, str]:
@@ -372,7 +313,11 @@ def generate_blog_article(memo_text: str, context: str, style_guide: str = "", m
     prompt = build_generation_prompt(fields, context, style_guide)
     print("📝 ブログ記事を生成中...")
     json_text = call_gemini_api(prompt)
-    article_data = json.loads(json_text)
+    # Geminiが余分なテキストを返す場合に備えて最初のJSONオブジェクトだけ抽出
+    match = re.search(r'\{.*\}', json_text, re.DOTALL)
+    if not match:
+        raise ValueError(f"JSONが見つかりません: {json_text[:200]}")
+    article_data = json.loads(match.group())
 
     for revision in range(max_revisions):
         article_body = article_data.get("body", "")
@@ -497,12 +442,15 @@ def main():
     # 2. 文体ガイドを読み込む
     style_guide = load_writing_style()
 
-    # 3. ナレッジグラフからコンテキストを取得
+    # 3. ナレッジグラフ(Neo4j)からコンテキストを取得
     context = ""
-    graph = load_knowledge_graph()
-    if graph:
-        context = extract_blog_context(graph)
-        print("📊 ナレッジグラフからコンテキストを抽出しました")
+    try:
+        neo4j_client = Neo4jBlogContextClient()
+        context = neo4j_client.extract_blog_context()
+        neo4j_client.close()
+        print("📊 Neo4jからコンテキストを抽出しました")
+    except Exception as e:
+        print(f"⚠️ Neo4jからのコンテキスト抽出に失敗しました（草案のみで生成します）: {e}")
 
     # 4. ブログ記事を生成
     try:

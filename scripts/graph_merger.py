@@ -381,6 +381,13 @@ def merge_graphs(master, daily):
                 print(f"   🔄 Updating status for {nid}: {existing.get('status')} -> {node['status']}")
                 existing['status'] = node['status']
             
+            if 'current_state' in node:
+                existing['current_state'] = node['current_state']
+                
+            if 'update_history' in node:
+                existing_history = existing.get('update_history', [])
+                existing['update_history'] = existing_history + node['update_history']
+            
             if 'date' in node:
                 existing['date'] = node['date']
             
@@ -552,10 +559,34 @@ def _sync_to_neo4j(daily: dict, master: dict, daily_node_ids: set, daily_edge_ke
         print("🔗 Neo4j Aura Free へ同期中...")
         client = Neo4jClient()
 
-        # デイリーグラフのノード・エッジのみ送信 (差分同期)
-        node_count = client.upsert_node_batch_simple(daily.get("nodes", []))
-        edge_count = client.upsert_edge_batch_simple(daily.get("edges", []))
-        print(f"   📤 ノード {node_count}件 / エッジ {edge_count}件 を同期しました。")
+        touched_node_ids = set(daily_node_ids)
+        for edge in daily.get("edges", []):
+            if edge.get("source"):
+                touched_node_ids.add(edge["source"])
+            if edge.get("target"):
+                touched_node_ids.add(edge["target"])
+
+        def _edge_key(edge: dict) -> str:
+            return f"{edge.get('source', '')}|{edge.get('target', '')}|{edge.get('type', 'UNKNOWN')}"
+
+        # Neo4jには daily の薄い差分ではなく、マージ後の完全な最新状態を送る。
+        # これにより status/current_state/update_history がNeo4j側でも失われない。
+        synced_nodes = [
+            node for node in master.get("nodes", [])
+            if node.get("id") in touched_node_ids
+        ]
+        synced_edges = [
+            edge for edge in master.get("edges", [])
+            if (
+                _edge_key(edge) in daily_edge_keys
+                or edge.get("source") in touched_node_ids
+                or edge.get("target") in touched_node_ids
+            )
+        ]
+
+        node_count = client.upsert_node_batch_simple(synced_nodes)
+        edge_count = client.upsert_edge_batch_simple(synced_edges)
+        print(f"   📤 最新状態ノード {node_count}件 / 関連エッジ {edge_count}件 を同期しました。")
 
         # 感情減衰をNeo4jにも反映
         client.apply_emotion_decay_cypher(daily_node_ids, today_str)

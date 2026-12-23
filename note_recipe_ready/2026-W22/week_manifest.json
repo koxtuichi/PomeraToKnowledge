@@ -1,0 +1,376 @@
+{
+  "week_id": "2026-W22",
+  "generated_at": "2026-05-26T14:57:20.408640+00:00",
+  "articles": [
+    {
+      "article_id": "pomera_daily_2026-W22_01",
+      "filename": "01_monday_work.md",
+      "title": "仕事の重さを、今日の一歩に変える",
+      "day": "monday",
+      "day_label": "月",
+      "actual_theme": "work",
+      "source_diary_ids": [
+        "日記:2026-03-01"
+      ],
+      "source_dates": [
+        "2026-03-01"
+      ],
+      "quality": {
+        "privacy": true,
+        "privacy_terms": [],
+        "non_prompt_sale": true,
+        "banned_terms": [],
+        "actionability": true,
+        "visible_char_count": 2586,
+        "length_ok": true,
+        "length_range": [
+          2000,
+          3000
+        ],
+        "source_traceability": true,
+        "fallback": false,
+        "passed": true
+      }
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_02",
+      "filename": "02_tuesday_publishing.md",
+      "title": "発信が止まる日を、小さく再起動する",
+      "day": "tuesday",
+      "day_label": "火",
+      "actual_theme": "publishing",
+      "source_diary_ids": [
+        "日記:2026-02-28"
+      ],
+      "source_dates": [
+        "2026-02-28"
+      ],
+      "quality": {
+        "privacy": true,
+        "privacy_terms": [],
+        "non_prompt_sale": true,
+        "banned_terms": [],
+        "actionability": true,
+        "visible_char_count": 2526,
+        "length_ok": true,
+        "length_range": [
+          2000,
+          3000
+        ],
+        "source_traceability": true,
+        "fallback": false,
+        "passed": true
+      }
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_03",
+      "filename": "03_wednesday_relationships.md",
+      "title": "人間関係の引っかかりを、言葉にする",
+      "day": "wednesday",
+      "day_label": "水",
+      "actual_theme": "relationships",
+      "source_diary_ids": [
+        "日記:2026-03-04"
+      ],
+      "source_dates": [
+        "2026-03-04"
+      ],
+      "quality": {
+        "privacy": true,
+        "privacy_terms": [],
+        "non_prompt_sale": true,
+        "banned_terms": [],
+        "actionability": true,
+        "visible_char_count": 2509,
+        "length_ok": true,
+        "length_range": [
+          2000,
+          3000
+        ],
+        "source_traceability": true,
+        "fallback": false,
+        "passed": true
+      }
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_04",
+      "filename": "04_thursday_life.md",
+      "title": "生活の散らかりを、ひとつだけ整える",
+      "day": "thursday",
+      "day_label": "木",
+      "actual_theme": "life",
+      "source_diary_ids": [
+        "日記:2026-02-17"
+      ],
+      "source_dates": [
+        "2026-02-17"
+      ],
+      "quality": {
+        "privacy": true,
+        "privacy_terms": [],
+        "non_prompt_sale": true,
+        "banned_terms": [],
+        "actionability": true,
+        "visible_char_count": 2535,
+        "length_ok": true,
+        "length_range": [
+          2000,
+          3000
+        ],
+        "source_traceability": true,
+        "fallback": false,
+        "passed": true
+      }
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_05",
+      "filename": "05_friday_unblock.md",
+      "title": "今週の詰まりを、ひとつだけほどく",
+      "day": "friday",
+      "day_label": "金",
+      "actual_theme": "unblock",
+      "source_diary_ids": [
+        "日記:2026-02-21"
+      ],
+      "source_dates": [
+        "2026-02-21"
+      ],
+      "quality": {
+        "privacy": true,
+        "privacy_terms": [],
+        "non_prompt_sale": true,
+        "banned_terms": [],
+        "actionability": true,
+        "visible_char_count": 2451,
+        "length_ok": true,
+        "length_range": [
+          2000,
+          3000
+        ],
+        "source_traceability": true,
+        "fallback": false,
+        "passed": true
+      }
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_06",
+      "filename": "06_saturday_creation.md",
+      "title": "日記から創作と発信の種を拾う",
+      "day": "saturday",
+      "day_label": "土",
+      "actual_theme": "creation",
+      "source_diary_ids": [
+        "日記:2026-02-25"
+      ],
+      "source_dates": [
+        "2026-02-25"
+      ],
+      "quality": {
+        "privacy": true,
+        "privacy_terms": [],
+        "non_prompt_sale": true,
+        "banned_terms": [],
+        "actionability": true,
+        "visible_char_count": 2582,
+        "length_ok": true,
+        "length_range": [
+          2000,
+          3000
+        ],
+        "source_traceability": true,
+        "fallback": false,
+        "passed": true
+      }
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_07",
+      "filename": "07_sunday_review.md",
+      "title": "前進を見落とさない週次レビュー",
+      "day": "sunday",
+      "day_label": "日",
+      "actual_theme": "review",
+      "source_diary_ids": [
+        "日記:2026-03-10"
+      ],
+      "source_dates": [
+        "2026-03-10"
+      ],
+      "quality": {
+        "privacy": true,
+        "privacy_terms": [],
+        "non_prompt_sale": true,
+        "banned_terms": [],
+        "actionability": true,
+        "visible_char_count": 2555,
+        "length_ok": true,
+        "length_range": [
+          2000,
+          3000
+        ],
+        "source_traceability": true,
+        "fallback": false,
+        "passed": true
+      }
+    }
+  ],
+  "theme_summary": {
+    "work": 1,
+    "publishing": 1,
+    "relationships": 1,
+    "life": 1,
+    "unblock": 1,
+    "creation": 1,
+    "review": 1
+  },
+  "diary_coverage": {
+    "source_diary_count": 7,
+    "source_diary_ids": [
+      "日記:2026-03-01",
+      "日記:2026-02-28",
+      "日記:2026-03-04",
+      "日記:2026-02-17",
+      "日記:2026-02-21",
+      "日記:2026-02-25",
+      "日記:2026-03-10"
+    ],
+    "fallback_count": 0
+  },
+  "quality_checks": {
+    "passed": true,
+    "items": [
+      {
+        "article_id": "pomera_daily_2026-W22_01",
+        "quality": {
+          "privacy": true,
+          "privacy_terms": [],
+          "non_prompt_sale": true,
+          "banned_terms": [],
+          "actionability": true,
+          "visible_char_count": 2586,
+          "length_ok": true,
+          "length_range": [
+            2000,
+            3000
+          ],
+          "source_traceability": true,
+          "fallback": false,
+          "passed": true
+        }
+      },
+      {
+        "article_id": "pomera_daily_2026-W22_02",
+        "quality": {
+          "privacy": true,
+          "privacy_terms": [],
+          "non_prompt_sale": true,
+          "banned_terms": [],
+          "actionability": true,
+          "visible_char_count": 2526,
+          "length_ok": true,
+          "length_range": [
+            2000,
+            3000
+          ],
+          "source_traceability": true,
+          "fallback": false,
+          "passed": true
+        }
+      },
+      {
+        "article_id": "pomera_daily_2026-W22_03",
+        "quality": {
+          "privacy": true,
+          "privacy_terms": [],
+          "non_prompt_sale": true,
+          "banned_terms": [],
+          "actionability": true,
+          "visible_char_count": 2509,
+          "length_ok": true,
+          "length_range": [
+            2000,
+            3000
+          ],
+          "source_traceability": true,
+          "fallback": false,
+          "passed": true
+        }
+      },
+      {
+        "article_id": "pomera_daily_2026-W22_04",
+        "quality": {
+          "privacy": true,
+          "privacy_terms": [],
+          "non_prompt_sale": true,
+          "banned_terms": [],
+          "actionability": true,
+          "visible_char_count": 2535,
+          "length_ok": true,
+          "length_range": [
+            2000,
+            3000
+          ],
+          "source_traceability": true,
+          "fallback": false,
+          "passed": true
+        }
+      },
+      {
+        "article_id": "pomera_daily_2026-W22_05",
+        "quality": {
+          "privacy": true,
+          "privacy_terms": [],
+          "non_prompt_sale": true,
+          "banned_terms": [],
+          "actionability": true,
+          "visible_char_count": 2451,
+          "length_ok": true,
+          "length_range": [
+            2000,
+            3000
+          ],
+          "source_traceability": true,
+          "fallback": false,
+          "passed": true
+        }
+      },
+      {
+        "article_id": "pomera_daily_2026-W22_06",
+        "quality": {
+          "privacy": true,
+          "privacy_terms": [],
+          "non_prompt_sale": true,
+          "banned_terms": [],
+          "actionability": true,
+          "visible_char_count": 2582,
+          "length_ok": true,
+          "length_range": [
+            2000,
+            3000
+          ],
+          "source_traceability": true,
+          "fallback": false,
+          "passed": true
+        }
+      },
+      {
+        "article_id": "pomera_daily_2026-W22_07",
+        "quality": {
+          "privacy": true,
+          "privacy_terms": [],
+          "non_prompt_sale": true,
+          "banned_terms": [],
+          "actionability": true,
+          "visible_char_count": 2555,
+          "length_ok": true,
+          "length_range": [
+            2000,
+            3000
+          ],
+          "source_traceability": true,
+          "fallback": false,
+          "passed": true
+        }
+      }
+    ]
+  }
+}

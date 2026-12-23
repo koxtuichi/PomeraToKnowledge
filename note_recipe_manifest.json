@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "source_priority": [
+    "graph_data",
+    "neo4j"
+  ],
+  "used_diary_ids": [
+    "日記:2026-02-17",
+    "日記:2026-02-21",
+    "日記:2026-02-25",
+    "日記:2026-02-28",
+    "日記:2026-03-01",
+    "日記:2026-03-04",
+    "日記:2026-03-10"
+  ],
+  "generated_weeks": [
+    {
+      "week_id": "2026-W22",
+      "article_ids": [
+        "pomera_daily_2026-W22_01",
+        "pomera_daily_2026-W22_02",
+        "pomera_daily_2026-W22_03",
+        "pomera_daily_2026-W22_04",
+        "pomera_daily_2026-W22_05",
+        "pomera_daily_2026-W22_06",
+        "pomera_daily_2026-W22_07"
+      ],
+      "source_diary_ids": [
+        "日記:2026-03-01",
+        "日記:2026-02-28",
+        "日記:2026-03-04",
+        "日記:2026-02-17",
+        "日記:2026-02-21",
+        "日記:2026-02-25",
+        "日記:2026-03-10"
+      ],
+      "fallback_count": 0,
+      "status": "drafted"
+    }
+  ],
+  "article_history": [
+    {
+      "article_id": "pomera_daily_2026-W22_01",
+      "week_id": "2026-W22",
+      "filename": "note_recipe_ready/2026-W22/01_monday_work.md",
+      "source_diary_ids": [
+        "日記:2026-03-01"
+      ],
+      "actual_theme": "work",
+      "status": "drafted"
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_02",
+      "week_id": "2026-W22",
+      "filename": "note_recipe_ready/2026-W22/02_tuesday_publishing.md",
+      "source_diary_ids": [
+        "日記:2026-02-28"
+      ],
+      "actual_theme": "publishing",
+      "status": "drafted"
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_03",
+      "week_id": "2026-W22",
+      "filename": "note_recipe_ready/2026-W22/03_wednesday_relationships.md",
+      "source_diary_ids": [
+        "日記:2026-03-04"
+      ],
+      "actual_theme": "relationships",
+      "status": "drafted"
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_04",
+      "week_id": "2026-W22",
+      "filename": "note_recipe_ready/2026-W22/04_thursday_life.md",
+      "source_diary_ids": [
+        "日記:2026-02-17"
+      ],
+      "actual_theme": "life",
+      "status": "drafted"
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_05",
+      "week_id": "2026-W22",
+      "filename": "note_recipe_ready/2026-W22/05_friday_unblock.md",
+      "source_diary_ids": [
+        "日記:2026-02-21"
+      ],
+      "actual_theme": "unblock",
+      "status": "drafted"
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_06",
+      "week_id": "2026-W22",
+      "filename": "note_recipe_ready/2026-W22/06_saturday_creation.md",
+      "source_diary_ids": [
+        "日記:2026-02-25"
+      ],
+      "actual_theme": "creation",
+      "status": "drafted"
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_07",
+      "week_id": "2026-W22",
+      "filename": "note_recipe_ready/2026-W22/07_sunday_review.md",
+      "source_diary_ids": [
+        "日記:2026-03-10"
+      ],
+      "actual_theme": "review",
+      "status": "drafted"
+    }
+  ],
+  "last_run_at": "2026-05-26T14:57:20.409581+00:00"
+}

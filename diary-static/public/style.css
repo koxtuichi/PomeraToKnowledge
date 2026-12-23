@@ -1,0 +1,296 @@
+/* =============================================
+   交換日記 — エレガント・ジャーナルスタイル
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Serif+JP:wght@300;400;500&family=Noto+Sans+JP:wght@300;400&display=swap');
+
+:root {
+    --bg: #F7F4F0;
+    --surface: #FFFFFF;
+    --border: #E4DDD3;
+    --border-light: #EEE8E0;
+    --gold: #B8965A;
+    --gold-light: rgba(184, 150, 90, 0.12);
+    --text: #1C1A17;
+    --text-mid: #6B5E52;
+    --text-muted: #A89E94;
+    --wife: #B08880;
+    --wife-bg: rgba(176, 136, 128, 0.10);
+    --husband: #7A92AB;
+    --husband-bg: rgba(122, 146, 171, 0.10);
+    --radius: 6px;
+    --shadow: 0 1px 16px rgba(0, 0, 0, 0.06);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px;
+}
+
+body {
+    font-family: 'Noto Serif JP', serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.8;
+}
+
+/* ── ヘッダー ─────────────────────────────── */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(247, 244, 240, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.site-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+}
+
+.header-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+/* ── ボタン ───────────────────────────────── */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 1rem;
+    border-radius: 2px;
+    font-size: 0.75rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-decoration: none;
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+    color: var(--text-mid);
+    border-color: var(--text-muted);
+}
+
+/* ── メイン ───────────────────────────────── */
+.main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 5rem;
+}
+
+/* ── デコレーティブ区切り ─────────────────── */
+.page-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    color: var(--gold);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-style: italic;
+}
+
+.page-divider::before,
+.page-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+/* ── カード（1日分） ──────────────────────── */
+.diary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+/* 日付ヘッダー */
+.diary-day-header {
+    padding: 1rem 1.5rem 0.85rem;
+    border-bottom: 1px solid var(--border-light);
+    background: var(--gold-light);
+}
+
+.diary-day-date {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+}
+
+/* エントリー（投稿1件） */
+.diary-entry {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.diary-entry:last-child {
+    border-bottom: none;
+}
+
+.diary-entry-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+}
+
+.diary-entry-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-mid);
+    letter-spacing: 0.04em;
+}
+
+.diary-card-body-full {
+    font-size: 0.9rem;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.9;
+}
+
+/* ── 著者バッジ ───────────────────────────── */
+.author-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.7rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    padding: 0.15rem 0.65rem;
+    border-radius: 20px;
+}
+
+.badge-wife {
+    background: var(--wife-bg);
+    color: var(--wife);
+    border: 1px solid rgba(176, 136, 128, 0.25);
+}
+
+.badge-husband {
+    background: var(--husband-bg);
+    color: var(--husband);
+    border: 1px solid rgba(122, 146, 171, 0.25);
+}
+
+.badge-line {
+    background: rgba(184, 150, 90, 0.10);
+    color: var(--gold);
+    border: 1px solid rgba(184, 150, 90, 0.25);
+}
+
+/* ── 画像 ─────────────────────────────────── */
+.diary-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.diary-images img {
+    max-width: 100%;
+    border-radius: 4px;
+    object-fit: cover;
+    max-height: 380px;
+}
+
+/* ── ローディング ─────────────────────────── */
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5rem;
+    gap: 1rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    letter-spacing: 0.05em;
+}
+
+.spinner {
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ── エラー / 空状態 ─────────────────────── */
+.error-msg,
+.empty-state {
+    text-align: center;
+    padding: 4rem 1rem;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-family: 'Noto Sans JP', sans-serif;
+}
+
+.empty-state .icon {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+    display: block;
+}
+
+/* ── レスポンシブ ─────────────────────────── */
+@media (max-width: 600px) {
+    .main {
+        padding: 1.5rem 1rem 4rem;
+    }
+
+    .diary-day-header,
+    .diary-entry {
+        padding-left: 1.1rem;
+        padding-right: 1.1rem;
+    }
+
+    .site-header {
+        padding: 0 1rem;
+    }
+}

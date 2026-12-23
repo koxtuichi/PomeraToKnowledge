@@ -1,0 +1,29 @@
+- generic [active] [ref=e1]:
+  - generic:
+    - generic:
+      - heading "日記の混交林" [level=1]
+      - paragraph: 仕事、家族、創作、身体感覚がまだ一つに固まりきらず、複数の植生がまだらに共存する森。
+      - generic:
+        - generic:
+          - generic: "76"
+          - generic: ストレス
+        - generic:
+          - generic: "67"
+          - generic: 回復
+        - generic:
+          - generic: "80"
+          - generic: 行動力
+        - generic:
+          - generic: "77"
+          - generic: 保守負債
+        - generic:
+          - generic: "74"
+          - generic: 水循環
+        - generic:
+          - generic: "69"
+          - generic: 集落
+    - generic:
+      - generic:
+        - generic: Pomera Biome
+        - generic: 72 x 72 / 日記の混交林
+  - generic: 2026-03-02 - 2026-03-11 / 5184 patches / civic 22 / residents 6 / river 3 / lake 1 / pump 3 / decay risk 55

@@ -5,8 +5,24 @@ import os
 import argparse
 import time
 import subprocess
-from datetime import datetime
+from datetime import datetime, timedelta
 import re
+
+
+def load_dotenv(path=".env"):
+    """Load local .env values when running outside GitHub Actions."""
+    if not os.path.exists(path):
+        return
+    with open(path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+load_dotenv()
 
 # Configuration
 IMAP_SERVER = "imap.gmail.com"
@@ -62,6 +78,18 @@ def extract_date_from_subject(subject: str) -> str:
         return m.group(1)
     # 抽出失敗→メール受信日でfallback
     return datetime.now().strftime('%Y%m%d')
+
+
+def parse_date_arg(value: str):
+    if not value:
+        return None
+    return datetime.strptime(value, "%Y-%m-%d").date()
+
+
+def format_imap_date(value) -> str:
+    return value.strftime("%d-%b-%Y")
+
+
 def get_body_content(msg):
     """Extracts text content from email body."""
 
@@ -114,7 +142,16 @@ def connect_imap():
         print(f"❌ Connection Error: {e}")
         return None
 
-def check_emails(mail, save_dir, blog_only=False):
+def check_emails(
+    mail,
+    save_dir,
+    blog_only=False,
+    diary_only=False,
+    since_date=None,
+    before_date=None,
+    ignore_history=False,
+    mailbox="inbox",
+):
     # Load history
     history = set()
     if os.path.exists(HISTORY_FILE):
@@ -123,17 +160,26 @@ def check_emails(mail, save_dir, blog_only=False):
     print(f"📋 処理済みUID: {len(history)} 件")
     if blog_only:
         print("📝 blog_onlyモード: BLOGメールのhistoryチェックをバイパスします")
+    if ignore_history:
+        print("♻️ ignore_historyモード: 処理済みUIDでも再取得します")
 
-    status, count = mail.select("inbox")
+    status, count = mail.select(mailbox)
     if status != "OK" or not count[0]:
-        print("❌ inbox選択に失敗")
+        print(f"❌ メールボックス選択に失敗: {mailbox}")
         return [], [], []
 
-    # 今日の日付でIMAPクエリし、Python側で当日分（過去24時間以内）にフィルタ
-    from datetime import timedelta
-    today_date = datetime.utcnow().strftime("%d-%b-%Y")
-    cutoff_time = datetime.utcnow() - timedelta(hours=24)
-    print(f"📅 検索: SINCE {today_date}, 24時間以内のメールのみ処理 (UTC cutoff: {cutoff_time.strftime('%H:%M:%S')})")
+    # 通常は当日分のみ。バックフィル時は明示された期間で検索する。
+    if since_date:
+        search_since = format_imap_date(since_date)
+        search_before = format_imap_date(before_date) if before_date else None
+        cutoff_time = None
+        range_label = f"SINCE {search_since}" + (f" BEFORE {search_before}" if search_before else "")
+        print(f"📅 検索: {range_label}")
+    else:
+        search_since = datetime.utcnow().strftime("%d-%b-%Y")
+        search_before = None
+        cutoff_time = datetime.utcnow() - timedelta(hours=24)
+        print(f"📅 検索: SINCE {search_since}, 24時間以内のメールのみ処理 (UTC cutoff: {cutoff_time.strftime('%H:%M:%S')})")
 
 
     saved_files = []
@@ -142,19 +188,27 @@ def check_emails(mail, save_dir, blog_only=False):
 
     # 各キーワードで個別に検索して対象メールだけ取得
     search_targets = [
-        (SUBJECT_KEYWORD,  False, False, False, False),   # POMERA
-        (BLOG_KEYWORD,     False, True,  False, False),   # BLOG
-        (SECBLOG_KEYWORD,  False, False, False, True),    # SECBLOG
-        (ROLE_KEYWORD,     True,  False, False, False),   # ROLEtoKNOWLEDGE
+        (SUBJECT_KEYWORD,  False, False, False),   # POMERA
     ]
+    if not diary_only:
+        search_targets.extend([
+            (BLOG_KEYWORD,     False, True,  False),   # BLOG
+            (SECBLOG_KEYWORD,  False, False, True),    # SECBLOG
+            (ROLE_KEYWORD,     True,  False, False),   # ROLEtoKNOWLEDGE
+        ])
 
     all_target_ids = []
     id_metadata = {}  # e_id -> (is_role, is_blog, is_secblog)
 
     for keyword, is_role, is_blog, is_secblog in search_targets:
-        print(f"🔍 検索中: SUBJECT '{keyword}' SINCE {today_date}")
+        query_parts = [f'SINCE {search_since}']
+        if search_before:
+            query_parts.append(f'BEFORE {search_before}')
+        query_parts.append(f'SUBJECT "{keyword}"')
+        query = f"({' '.join(query_parts)})"
+        print(f"🔍 検索中: SUBJECT '{keyword}' {range_label if since_date else f'SINCE {search_since}'}")
         try:
-            status, data = mail.search(None, f'(SINCE {today_date} SUBJECT "{keyword}")')
+            status, data = mail.search(None, query)
             if status == "OK" and data[0]:
                 ids = data[0].split()
                 print(f"   → {len(ids)} 件ヒット")
@@ -170,9 +224,14 @@ def check_emails(mail, save_dir, blog_only=False):
 
     if not all_target_ids:
         print("💤 対象メールはありません。")
-        return [], []
+        return [], [], []
 
-    print(f"📩 IMAP検索ヒット: {len(all_target_ids)} 件 → 10分以内+未処理をフィルタ中...")
+    filter_label = "未処理"
+    if cutoff_time:
+        filter_label = "24時間以内+未処理"
+    if ignore_history:
+        filter_label = filter_label.replace("+未処理", "") + "+再取得"
+    print(f"📩 IMAP検索ヒット: {len(all_target_ids)} 件 → {filter_label}をフィルタ中...")
 
     secblog_files = []
     for e_id_bytes in all_target_ids:
@@ -192,7 +251,7 @@ def check_emails(mail, save_dir, blog_only=False):
             uid = uid_match.group(1)
             
             # blog_onlyモードはBLOGメールのhistoryチェックをバイパス
-            if uid in history and not (blog_only and is_blog_draft):
+            if uid in history and not ignore_history and not (blog_only and is_blog_draft):
                 continue
             
             # INTERNALDATE で10分以内かチェック
@@ -212,7 +271,7 @@ def check_emails(mail, save_dir, blog_only=False):
                     else:
                         mail_time_utc = mail_time
                     
-                    if mail_time_utc < cutoff_time:
+                    if cutoff_time and mail_time_utc < cutoff_time:
                         continue
                 except Exception:
                     pass  # パース失敗時はフィルタしない
@@ -402,8 +461,17 @@ def main():
     parser.add_argument("--interval", type=int, default=300, help="Check interval in seconds (default: 300s/5min).")
     parser.add_argument("--blog-only", action="store_true", help="Process only BLOG emails.")
     parser.add_argument("--secblog-only", action="store_true", help="Process only SECBLOG emails.")
+    parser.add_argument("--diary-only", action="store_true", help="Process only POMERA diary emails.")
+    parser.add_argument("--since", help="Fetch emails on or after this date (YYYY-MM-DD).")
+    parser.add_argument("--until", help="Fetch emails on or before this date (YYYY-MM-DD).")
+    parser.add_argument("--ignore-history", action="store_true", help="Fetch even if the email UID is already in sync_history.txt.")
+    parser.add_argument("--fetch-only", action="store_true", help="Save matching emails without running analysis pipelines.")
+    parser.add_argument("--mailbox", default="inbox", help="IMAP mailbox to search (default: inbox).")
 
     args = parser.parse_args()
+    since_date = parse_date_arg(args.since)
+    until_date = parse_date_arg(args.until)
+    before_date = until_date + timedelta(days=1) if until_date else None
 
     if not os.path.exists(LOCAL_DIARY_DIR):
         os.makedirs(LOCAL_DIARY_DIR)
@@ -420,15 +488,32 @@ def main():
     print(f"   Role Definition File: {ROLE_DEF_FILE}")
     print(f"   Blog Only Mode: {args.blog_only}")
     print(f"   SecBlog Only Mode: {args.secblog_only}")
+    print(f"   Diary Only Mode: {args.diary_only}")
+    print(f"   Fetch Only Mode: {args.fetch_only}")
+    print(f"   Mailbox: {args.mailbox}")
+    if since_date or until_date:
+        print(f"   Date Range: {args.since or '未指定'} 〜 {args.until or '未指定'}")
     print("   --------------------------------")
 
     while True:
         mail_conn = connect_imap()
         if mail_conn:
             try:
-                new_files, blog_files, secblog_files = check_emails(mail_conn, LOCAL_DIARY_DIR, blog_only=args.blog_only)
+                story_files = []
+                new_files, blog_files, secblog_files = check_emails(
+                    mail_conn,
+                    LOCAL_DIARY_DIR,
+                    blog_only=args.blog_only,
+                    diary_only=args.diary_only,
+                    since_date=since_date,
+                    before_date=before_date,
+                    ignore_history=args.ignore_history,
+                    mailbox=args.mailbox,
+                )
 
-                if args.blog_only:
+                if args.fetch_only:
+                    print("📥 fetch-only のため分析パイプラインは実行しません。")
+                elif args.blog_only:
                     # BLOGモード: ブログパイプラインのみ実行
                     if blog_files:
                         run_blog_pipeline(blog_files)

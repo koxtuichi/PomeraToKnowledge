@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomera Block Biome</title>
+  <script src="./biome_state.js"></script>
+  <style>
+    :root {
+      --ink: #231b14;
+      --panel: rgba(238, 220, 176, 0.94);
+      --line: rgba(71, 51, 30, 0.38);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans JP", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #12201d;
+      color: var(--ink);
+    }
+
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      image-rendering: pixelated;
+    }
+
+    .hud {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      width: min(360px, calc(100vw - 28px));
+      padding: 12px 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+
+    .hud h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .hud p {
+      margin: 6px 0 0;
+      color: #6a5130;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .metric {
+      padding: 6px 7px;
+      border: 1px solid rgba(68, 48, 25, 0.25);
+      background: rgba(255, 246, 216, 0.58);
+    }
+
+    .metric b {
+      display: block;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 3px;
+      color: #705838;
+      font-size: 10px;
+    }
+
+    .status {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      max-width: min(520px, calc(100vw - 28px));
+      padding: 10px 12px;
+      border: 1px solid rgba(229, 204, 142, 0.3);
+      background: rgba(19, 26, 22, 0.76);
+      color: #f0dca8;
+      font-size: 12px;
+      line-height: 1.5;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="world"></canvas>
+  <section class="hud">
+    <h1 id="title">Pomera Block Biome</h1>
+    <p id="summary"></p>
+    <div class="metrics" id="metrics"></div>
+  </section>
+  <div class="status" id="status"></div>
+
+  <script>
+    const STATE = window.BIOME_STATE || {};
+    const signals = STATE.diarySignals || {};
+    const climate = STATE.climate || {};
+    const canvas = document.getElementById('world');
+    const ctx = canvas.getContext('2d');
+
+    const W = 120;
+    const H = 62;
+    const AIR = 'air';
+    const world = Array.from({ length: H }, () => Array(W).fill(AIR));
+    const objects = [];
+    const people = [];
+    const terrainTop = [];
+
+    const blocks = {
+      grass: { base: '#6e9852', dark: '#4c6d3b', light: '#9fbd69' },
+      dirt: { base: '#8a6745', dark: '#5d422d', light: '#b58855' },
+      root_dirt: { base: '#74543b', dark: '#4e3828', light: '#a77b4c' },
+      stone: { base: '#6f716b', dark: '#484b48', light: '#98998d' },
+      deep_stone: { base: '#444742', dark: '#282d2a', light: '#6b6f66' },
+      water: { base: '#3d7f96', dark: '#255b6f', light: '#8ccedd', alpha: 0.86 },
+      moss: { base: '#52725a', dark: '#354c3c', light: '#83a56f' },
+      path: { base: '#9a7a4d', dark: '#665034', light: '#c49d60' },
+      plank: { base: '#a07148', dark: '#6c4931', light: '#c99158' },
+      wood: { base: '#75502f', dark: '#4a311f', light: '#a16f40' },
+      timber: { base: '#5e3c25', dark: '#362317', light: '#8f633c' },
+      roof: { base: '#8f4630', dark: '#5f2f24', light: '#be6140' },
+      thatch: { base: '#b9944f', dark: '#7b6337', light: '#dcc06e' },
+      leaf: { base: '#557f45', dark: '#315734', light: '#85a962' },
+      flower_leaf: { base: '#5f8d52', dark: '#3c6239', light: '#d6b75a' },
+      glass: { base: '#84c6c4', dark: '#4a8c90', light: '#d5f4e8', alpha: 0.78 },
+      wall: { base: '#b99269', dark: '#7a5d42', light: '#d4b384' },
+      floor: { base: '#8d6340', dark: '#5e412b', light: '#b37b4d' },
+      hearth: { base: '#5d5145', dark: '#36302a', light: '#d98944' },
+      bed: { base: '#8e4d52', dark: '#5f3338', light: '#d7c7a5' },
+      table: { base: '#7c5937', dark: '#4d3725', light: '#ac7c4c' },
+      shelf: { base: '#6f4c32', dark: '#3e2b1f', light: '#b48a51' },
+      altar: { base: '#817057', dark: '#514535', light: '#c4b47e' },
+      stone_brick: { base: '#77766d', dark: '#4e514d', light: '#a5a18e' },
+      chapel_wall: { base: '#6f6f64', dark: '#444842', light: '#aaa58c' },
+      stained_glass: { base: '#5fc5bd', dark: '#2d7984', light: '#f1fff2', alpha: 0.86 },
+      crystal: { base: '#78dce2', dark: '#36919f', light: '#e3fff4' },
+      crystal_core: { base: '#63e1e7', dark: '#24889a', light: '#f6fff4' },
+      crop: { base: '#8aa34d', dark: '#566a31', light: '#d6bd5c' },
+      lantern: { base: '#e4a64c', dark: '#8c542c', light: '#ffd16b' },
+      chair: { base: '#7b5d3c', dark: '#4e3928', light: '#a98957' },
+      pew: { base: '#6f5739', dark: '#463625', light: '#a88856' },
+      candle: { base: '#ead9a4', dark: '#9a7344', light: '#fff1be' },
+      rug: { base: '#8b3f43', dark: '#54272b', light: '#c06b60' },
+      bridge: { base: '#8b6842', dark: '#5b432d', light: '#bd9157' },
+      door: { base: '#4f3423', dark: '#2d1e16', light: '#89613d' },
+    };
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function hashFloat(text) {
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i += 1) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return ((h >>> 0) % 10000) / 10000;
+    }
+
+    function inBounds(x, y) {
+      return x >= 0 && x < W && y >= 0 && y < H;
+    }
+
+    function setBlock(x, y, type) {
+      if (inBounds(x, y)) world[y][x] = type;
+    }
+
+    function fillRect(x, y, w, h, type) {
+      for (let yy = y; yy < y + h; yy += 1) {
+        for (let xx = x; xx < x + w; xx += 1) setBlock(xx, yy, type);
+      }
+    }
+
+    function carveRect(x, y, w, h) {
+      fillRect(x, y, w, h, AIR);
+    }
+
+    function lineBlocks(x0, y0, x1, y1, type) {
+      const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+      for (let i = 0; i <= steps; i += 1) {
+        const t = i / steps;
+        setBlock(Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t), type);
+      }
+    }
+
+    function terrainHeight(x) {
+      const stress = signals.stress ?? 55;
+      const recovery = signals.recovery ?? 55;
+      const mountain = Math.exp(-Math.pow((x - 18) / 14, 2)) * (7 + stress / 12);
+      const riverValley = Math.exp(-Math.pow((x - 58) / 9, 2)) * 5.5;
+      const townPlain = Math.exp(-Math.pow((x - 78) / 23, 2)) * 3.2;
+      const noise = (hashFloat(`height:${x}:a`) - 0.5) * 2.1 + Math.sin(x * 0.18) * 1.6;
+      return Math.round(clamp(38 - mountain - noise + riverValley - townPlain - recovery / 80, 19, 45));
+    }
+
+    function buildTerrain() {
+      for (let x = 0; x < W; x += 1) {
+        const top = terrainHeight(x);
+        terrainTop[x] = top;
+        for (let y = top; y < H; y += 1) {
+          const depth = y - top;
+          if (depth === 0) setBlock(x, y, x > 52 && x < 68 ? 'moss' : 'grass');
+          else if (depth < 4) setBlock(x, y, depth === 3 && hashFloat(`root:${x}:${y}`) > 0.64 ? 'root_dirt' : 'dirt');
+          else if (depth < 11) setBlock(x, y, 'stone');
+          else setBlock(x, y, 'deep_stone');
+        }
+      }
+    }
+
+    function buildRiver() {
+      const riverX = 58;
+      for (let x = riverX - 3; x <= riverX + 4; x += 1) {
+        const top = terrainTop[x];
+        const depth = 3 + Math.round(Math.abs(x - riverX) / 2);
+        carveRect(x, top - 1, 1, depth + 1);
+        for (let y = top; y < top + depth; y += 1) setBlock(x, y, 'water');
+        terrainTop[x] = top + depth - 1;
+      }
+      for (let x = 47; x <= 68; x += 1) {
+        if (world[terrainTop[x]]?.[x] !== 'water' && Math.abs(x - riverX) < 9) {
+          setBlock(x, terrainTop[x], 'moss');
+        }
+      }
+    }
+
+    function buildLake() {
+      const cx = 82;
+      const cy = terrainTop[cx] + 1;
+      for (let x = cx - 8; x <= cx + 9; x += 1) {
+        const rx = Math.abs(x - cx) / 8.5;
+        const depth = Math.max(0, Math.round((1 - rx * rx) * 5));
+        const top = terrainTop[x] + 1;
+        carveRect(x, top - 1, 1, depth + 2);
+        for (let y = top; y < top + depth; y += 1) setBlock(x, y, 'water');
+      }
+      objects.push({ type: 'ripple', x: cx - 5, y: cy + 1 });
+      objects.push({ type: 'ripple', x: cx + 4, y: cy + 2 });
+    }
+
+    function buildTree(x) {
+      const y = terrainTop[x] - 1;
+      fillRect(x, y - 4, 1, 4, 'wood');
+      fillRect(x - 2, y - 7, 5, 3, 'leaf');
+      fillRect(x - 1, y - 9, 3, 2, 'leaf');
+    }
+
+    function buildHouse(x, width, roof = 'roof', role = 'home') {
+      const ground = terrainTop[x];
+      const h = 7;
+      fillRect(x, ground - h, width, h, 'wall');
+      fillRect(x, ground - 1, width, 1, 'floor');
+      fillRect(x, ground - h, 1, h, 'timber');
+      fillRect(x + width - 1, ground - h, 1, h, 'timber');
+      fillRect(x, ground - h, width, 1, 'timber');
+      carveRect(x + 2, ground - 3, 2, 3);
+      fillRect(x + 2, ground - 3, 2, 3, 'door');
+      for (let wx = x + 5; wx < x + width - 2; wx += 5) {
+        fillRect(wx, ground - 5, 2, 2, 'glass');
+      }
+      if (role === 'home') {
+        fillRect(x + width - 4, ground - 2, 3, 1, 'bed');
+        fillRect(x + 5, ground - 2, 2, 1, 'table');
+        fillRect(x + 5, ground - 3, 1, 1, 'candle');
+      } else if (role === 'workshop') {
+        fillRect(x + width - 5, ground - 2, 3, 1, 'table');
+        fillRect(x + width - 5, ground - 3, 3, 1, 'shelf');
+        fillRect(x + 5, ground - 2, 2, 2, 'hearth');
+      } else if (role === 'store') {
+        fillRect(x + width - 5, ground - 3, 3, 2, 'shelf');
+        fillRect(x + 5, ground - 2, 2, 1, 'table');
+      }
+      for (let r = 0; r < 4; r += 1) {
+        fillRect(x - 1 + r, ground - h - 1 - r, width + 2 - r * 2, 1, roof);
+      }
+      objects.push({ type: 'smoke', x: x + width - 3, y: ground - h - 5 });
+      objects.push({ type: 'lantern', x: x + 1, y: ground - 3 });
+    }
+
+    function buildFarm(x, width) {
+      const y = terrainTop[x];
+      fillRect(x, y, width, 1, 'path');
+      for (let xx = x + 1; xx < x + width - 1; xx += 2) {
+        setBlock(xx, y - 1, 'crop');
+        if (hashFloat(`crop:${xx}`) > 0.52) setBlock(xx, y - 2, 'crop');
+      }
+    }
+
+    function buildBridge(x0, x1) {
+      const y = Math.min(...terrainTop.slice(x0, x1 + 1)) - 1;
+      for (let x = x0; x <= x1; x += 1) {
+        setBlock(x, y, 'bridge');
+        if (x % 3 === 0) setBlock(x, y - 1, 'wood');
+      }
+    }
+
+    function buildCave(x) {
+      const y = terrainTop[x] - 1;
+      carveRect(x - 3, y - 3, 7, 5);
+      fillRect(x - 4, y - 4, 9, 1, 'stone');
+      fillRect(x - 5, y - 3, 2, 4, 'stone');
+      fillRect(x + 4, y - 3, 2, 4, 'stone');
+      objects.push({ type: 'cave_shadow', x, y });
+    }
+
+    function buildChapel(x) {
+      const ground = terrainTop[x];
+      const w = 16;
+      const h = 10;
+      fillRect(x, ground - h, w, h, 'chapel_wall');
+      carveRect(x + 1, ground - h + 2, w - 2, h - 2);
+      fillRect(x + 1, ground - h + 2, w - 2, h - 3, 'altar');
+      fillRect(x + 1, ground - 2, w - 2, 1, 'rug');
+      fillRect(x, ground - h, 1, h, 'stone_brick');
+      fillRect(x + w - 1, ground - h, 1, h, 'stone_brick');
+      fillRect(x, ground - h, w, 1, 'stone_brick');
+      fillRect(x + 4, ground - h + 2, 2, 3, 'stained_glass');
+      fillRect(x + 10, ground - h + 2, 2, 3, 'stained_glass');
+      for (let r = 0; r < 5; r += 1) {
+        fillRect(x - 2 + r, ground - h - 1 - r, w + 4 - r * 2, 1, 'thatch');
+      }
+      fillRect(x + 7, ground - 8, 2, 4, 'crystal_core');
+      fillRect(x + 5, ground - 4, 2, 1, 'pew');
+      fillRect(x + 10, ground - 4, 2, 1, 'pew');
+      setBlock(x + 6, ground - 6, 'candle');
+      setBlock(x + 10, ground - 6, 'candle');
+      fillRect(x + 7, ground - 3, 2, 1, 'altar');
+      objects.push({ type: 'crystal_glow', x: x + 8, y: ground - 6 });
+      people.push({ type: 'praying', x: x + 5, y: ground - 2, path: [[x + 5, ground - 2], [x + 6, ground - 2]], speed: 0.001 });
+      people.push({ type: 'praying', x: x + 11, y: ground - 2, path: [[x + 11, ground - 2], [x + 10, ground - 2]], speed: 0.001 });
+    }
+
+    function buildPath(x0, x1) {
+      for (let x = x0; x <= x1; x += 1) {
+        const y = terrainTop[x] - 1;
+        setBlock(x, y, 'path');
+      }
+    }
+
+    function buildWorld() {
+      buildTerrain();
+      buildRiver();
+      buildLake();
+      buildBridge(53, 64);
+      buildPath(28, 104);
+      buildCave(20);
+      buildCave(28);
+      buildTree(8);
+      buildTree(14);
+      buildTree(36);
+      buildTree(101);
+      buildTree(111);
+      buildHouse(38, 10, 'roof', 'home');
+      buildHouse(70, 11, 'roof', 'workshop');
+      buildHouse(94, 12, 'thatch', 'store');
+      buildFarm(31, 14);
+      buildFarm(84, 12);
+      buildChapel(72);
+      people.push({ type: 'resident', x: 38, y: terrainTop[38] - 1, path: [[38, terrainTop[38] - 1], [56, terrainTop[56] - 2], [72, terrainTop[72] - 1], [94, terrainTop[94] - 1]], speed: 0.018 });
+      people.push({ type: 'resident', x: 96, y: terrainTop[96] - 1, path: [[96, terrainTop[96] - 1], [85, terrainTop[85] - 2], [72, terrainTop[72] - 1]], speed: 0.014 });
+      people.push({ type: 'worker', x: 20, y: terrainTop[20] - 1, path: [[20, terrainTop[20] - 1], [31, terrainTop[31] - 1], [42, terrainTop[42] - 1]], speed: 0.012 });
+    }
+
+    function fitCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function view() {
+      const tile = Math.floor(Math.min(window.innerWidth / 128, window.innerHeight / 70));
+      const block = clamp(tile, 8, 15);
+      const worldW = W * block;
+      const worldH = H * block;
+      return {
+        block,
+        ox: Math.round((window.innerWidth - worldW) / 2),
+        oy: Math.round((window.innerHeight - worldH) / 2 + 18),
+      };
+    }
+
+    function drawBlock(x, y, type, v) {
+      if (type === AIR) return;
+      const style = blocks[type] || blocks.dirt;
+      const px = v.ox + x * v.block;
+      const py = v.oy + y * v.block;
+      ctx.save();
+      ctx.globalAlpha = style.alpha ?? 1;
+      ctx.fillStyle = style.base;
+      ctx.fillRect(px, py, v.block, v.block);
+      ctx.fillStyle = style.light;
+      ctx.fillRect(px, py, v.block, Math.max(1, Math.floor(v.block * 0.18)));
+      ctx.fillStyle = style.dark;
+      ctx.fillRect(px, py + v.block - Math.max(1, Math.floor(v.block * 0.16)), v.block, Math.max(1, Math.floor(v.block * 0.16)));
+      ctx.strokeStyle = 'rgba(16, 18, 16, 0.26)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px + 0.5, py + 0.5, v.block - 1, v.block - 1);
+      if (type === 'crystal') {
+        ctx.fillStyle = style.light;
+        ctx.beginPath();
+        ctx.moveTo(px + v.block * 0.5, py + v.block * 0.08);
+        ctx.lineTo(px + v.block * 0.78, py + v.block * 0.48);
+        ctx.lineTo(px + v.block * 0.5, py + v.block * 0.92);
+        ctx.lineTo(px + v.block * 0.22, py + v.block * 0.48);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (type === 'crystal_core') {
+        ctx.fillStyle = style.dark;
+        ctx.beginPath();
+        ctx.moveTo(px + v.block * 0.5, py + v.block * 0.02);
+        ctx.lineTo(px + v.block * 0.9, py + v.block * 0.42);
+        ctx.lineTo(px + v.block * 0.68, py + v.block * 0.95);
+        ctx.lineTo(px + v.block * 0.32, py + v.block * 0.95);
+        ctx.lineTo(px + v.block * 0.1, py + v.block * 0.42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = style.light;
+        ctx.fillRect(px + v.block * 0.43, py + v.block * 0.15, Math.max(1, v.block * 0.16), v.block * 0.62);
+      }
+      if (type === 'stained_glass') {
+        ctx.fillStyle = '#d8b85a';
+        ctx.fillRect(px + v.block * 0.42, py, Math.max(1, v.block * 0.14), v.block);
+        ctx.fillRect(px, py + v.block * 0.42, v.block, Math.max(1, v.block * 0.14));
+      }
+      if (type === 'shelf') {
+        ctx.fillStyle = '#d8b85a';
+        for (let i = 0; i < 3; i += 1) {
+          ctx.fillRect(px + v.block * (0.18 + i * 0.22), py + v.block * 0.28, v.block * 0.12, v.block * 0.45);
+        }
+      }
+      if (type === 'hearth' || type === 'candle' || type === 'lantern') {
+        ctx.fillStyle = '#ffd36a';
+        ctx.beginPath();
+        ctx.arc(px + v.block * 0.5, py + v.block * 0.42, v.block * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function screenPoint(x, y, v) {
+      return { x: v.ox + x * v.block, y: v.oy + y * v.block };
+    }
+
+    function pointOnPath(path, progress) {
+      const segmentCount = path.length - 1;
+      if (segmentCount <= 0) return { x: path[0][0], y: path[0][1] };
+      const raw = ((progress % 1) + 1) % 1 * segmentCount;
+      const index = Math.min(Math.floor(raw), segmentCount - 1);
+      const t = raw - index;
+      const a = path[index];
+      const b = path[index + 1];
+      return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t };
+    }
+
+    function drawPixelSprite(originX, originY, scale, rows, palette, flip = false) {
+      for (let y = 0; y < rows.length; y += 1) {
+        const row = rows[y];
+        for (let x = 0; x < row.length; x += 1) {
+          const key = row[x];
+          if (key === '.' || !palette[key]) continue;
+          const px = flip ? row.length - 1 - x : x;
+          ctx.fillStyle = palette[key];
+          ctx.fillRect(originX + px * scale, originY + y * scale, scale, scale);
+        }
+      }
+    }
+
+    function drawPerson(person, time, v) {
+      const moving = person.type !== 'praying';
+      const pos = moving ? pointOnPath(person.path, time * person.speed) : { x: person.x, y: person.y };
+      const p = screenPoint(pos.x + 0.5, pos.y + 0.16 + Math.sin(time * 8) * (moving ? 0.06 : 0), v);
+      const s = Math.max(1, v.block / 5);
+      const walk = Math.floor(time * 8) % 2;
+      const flip = moving && Math.sin(time * person.speed * Math.PI * 2) < 0;
+      const palette = {
+        K: '#2f251c',
+        H: '#8d6041',
+        S: '#d7a979',
+        C: person.type === 'worker' ? '#a87a42' : person.type === 'praying' ? '#c9b178' : '#d6a75b',
+        D: '#6b4932',
+        L: '#303638',
+        W: '#ead9aa',
+      };
+      const standing = [
+        '..KK..',
+        '.KHHK.',
+        '.HSSH.',
+        '..CC..',
+        '.CCCC.',
+        '.DCCD.',
+        '..CC..',
+        '..LL..',
+        '.L..L.',
+        '.L..L.',
+      ];
+      const walkingA = [
+        '..KK..',
+        '.KHHK.',
+        '.HSSH.',
+        '..CC..',
+        'DCCCC.',
+        '..CCD.',
+        '..CC..',
+        '.L.L..',
+        'L...L.',
+        'L...L.',
+      ];
+      const walkingB = [
+        '..KK..',
+        '.KHHK.',
+        '.HSSH.',
+        '..CC..',
+        '.CCCCD',
+        '.DCC..',
+        '..CC..',
+        '..L.L.',
+        '.L...L',
+        '.L...L',
+      ];
+      const praying = [
+        '..KK..',
+        '.KHHK.',
+        '.HSSH.',
+        '..CC..',
+        '.CWWC.',
+        '..CC..',
+        '..CC..',
+        '..LL..',
+        '.L..L.',
+        '.L..L.',
+      ];
+      const rows = person.type === 'praying' ? praying : moving ? (walk ? walkingA : walkingB) : standing;
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 12, 9, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y + v.block * 0.66, v.block * 0.3, v.block * 0.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawPixelSprite(Math.round(p.x - rows[0].length * s / 2), Math.round(p.y - rows.length * s * 0.25), s, rows, palette, flip);
+      ctx.restore();
+    }
+
+    function drawObjects(time, v) {
+      for (const item of objects) {
+        const p = screenPoint(item.x + 0.5, item.y + 0.5, v);
+        if (item.type === 'smoke') {
+          ctx.save();
+          ctx.globalAlpha = 0.18;
+          ctx.fillStyle = '#e0d4b8';
+          for (let i = 0; i < 3; i += 1) {
+            ctx.beginPath();
+            ctx.arc(p.x + i * v.block * 0.18, p.y - i * v.block * 0.38 - Math.sin(time * 1.4 + i) * v.block * 0.12, v.block * (0.22 + i * 0.05), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        if (item.type === 'crystal_glow') {
+          const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, v.block * 4);
+          gradient.addColorStop(0, 'rgba(109, 231, 229, 0.26)');
+          gradient.addColorStop(1, 'rgba(109, 231, 229, 0)');
+          ctx.fillStyle = gradient;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, v.block * 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (item.type === 'lantern') {
+          const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, v.block * 2.4);
+          gradient.addColorStop(0, 'rgba(255, 183, 73, 0.32)');
+          gradient.addColorStop(1, 'rgba(255, 183, 73, 0)');
+          ctx.fillStyle = gradient;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, v.block * 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawBackground() {
+      const gradient = ctx.createLinearGradient(0, 0, 0, window.innerHeight);
+      gradient.addColorStop(0, '#233b41');
+      gradient.addColorStop(0.55, '#45644f');
+      gradient.addColorStop(1, '#1a2820');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.save();
+      ctx.globalAlpha = 0.16;
+      for (let i = 0; i < 34; i += 1) {
+        const x = hashFloat(`cloud:${i}:x`) * window.innerWidth;
+        const y = hashFloat(`cloud:${i}:y`) * window.innerHeight * 0.35;
+        ctx.fillStyle = '#d9e1d2';
+        ctx.beginPath();
+        ctx.ellipse(x, y, 24 + hashFloat(`cloud:${i}:w`) * 40, 8 + hashFloat(`cloud:${i}:h`) * 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function draw(time = 0) {
+      fitCanvas();
+      const v = view();
+      drawBackground();
+      drawObjects(time / 1000, v);
+      for (let y = 0; y < H; y += 1) {
+        for (let x = 0; x < W; x += 1) drawBlock(x, y, world[y][x], v);
+      }
+      for (const person of people) drawPerson(person, time / 1000, v);
+    }
+
+    function renderHud() {
+      document.getElementById('title').textContent = '日記のブロックバイオーム';
+      document.getElementById('summary').textContent = STATE.globalBiome?.summary || '';
+      const metrics = [
+        ['stress', '圧力'],
+        ['recovery', '水'],
+        ['agency', '整備'],
+        ['connection', '生活'],
+      ];
+      document.getElementById('metrics').innerHTML = metrics.map(([key, label]) => `
+        <div class="metric"><b>${Math.round(signals[key] ?? 0)}</b><span>${label}</span></div>
+      `).join('');
+      document.getElementById('status').textContent =
+        `${STATE.period?.start || ''} - ${STATE.period?.end || ''} / ${W} x ${H} blocks / houses 3 / chapel 1 / river 1 / caves 2`;
+    }
+
+    buildWorld();
+    renderHud();
+    window.addEventListener('resize', draw);
+    function animate(time) {
+      draw(time);
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+
+</html>

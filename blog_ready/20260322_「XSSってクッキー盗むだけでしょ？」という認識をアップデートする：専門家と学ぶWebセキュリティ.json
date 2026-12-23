@@ -1,0 +1,12 @@
+{
+  "title": "「XSSってクッキー盗むだけでしょ？」という認識をアップデートする：専門家と学ぶWebセキュリティ",
+  "description": "セキュリティ初心者がXSS（クロスサイトスクリプティング）について専門家と対話。クッキー盗難以外の攻撃手法や、AI・ツールを用いた現代の攻撃事情を解説します。",
+  "categories": [
+    "セキュリティ",
+    "学習記録"
+  ],
+  "estimated_read_time": "5分",
+  "source_file": "/tmp/secblog_test.txt",
+  "generated_at": "2026-03-22T00:52:09.257755",
+  "type": "secblog_article"
+}

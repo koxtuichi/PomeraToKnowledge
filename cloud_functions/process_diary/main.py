@@ -25,6 +25,17 @@ import gcs_io
 import llm_graph_builder
 import graph_merger
 
+# Firestore初期化
+try:
+    import firebase_admin
+    from firebase_admin import credentials, firestore as fs
+    if not firebase_admin._apps:
+        firebase_admin.initialize_app()
+    _db = fs.client()
+except Exception as _e:
+    print(f"⚠️ Firestore初期化失敗: {_e}")
+    _db = None
+
 
 @functions_framework.http
 def process_diary(request):
@@ -47,6 +58,7 @@ def process_diary(request):
 
         diary_text = data.get("body", "")
         subject = data.get("subject", "")
+        source = data.get("source", "pomera")  # 'pomera' または 'web'
 
         if not diary_text:
             return json.dumps({"error": "日記本文が空です"}), 400
@@ -56,6 +68,28 @@ def process_diary(request):
         # ── 日付の抽出 ──
         current_date_str = _extract_date(subject)
         print(f"📅 日付: {current_date_str}")
+
+        # ── Firestore に日記を保存 ──
+        firestore_doc_id = None
+        if _db:
+            try:
+                title = _extract_title(subject)
+                doc_ref = _db.collection("diaries").document()
+                doc_ref.set({
+                    "author": "husband",
+                    "authorLabel": "こうち",
+                    "title": title,
+                    "body": diary_text,
+                    "date": current_date_str,
+                    "imageUrls": [],
+                    "source": source,
+                    "createdAt": datetime.now().isoformat(),
+                })
+                firestore_doc_id = doc_ref.id
+                print(f"✅ Firestoreに日記を保存: {firestore_doc_id}")
+            except Exception as fe:
+                print(f"⚠️ Firestore保存失敗: {fe}")
+
 
         # ── 日記ファイルをCloud Storageに保存 ──
         diary_filename = f"diary/{_make_diary_filename(subject, current_date_str)}"
@@ -112,6 +146,7 @@ def process_diary(request):
                 updated_master, current_diary_node, diary_text
             )
             current_diary_node["analysis_content"] = analysis_text
+            _sync_analysis_to_neo4j(current_diary_node)
 
         # ── マスターグラフをCloud Storageに保存 ──
         gcs_io.save_json_to_gcs("knowledge_graph.jsonld", updated_master)
@@ -157,30 +192,6 @@ def process_diary(request):
                 f"Auto-sync: Report {current_date_str} [skip ci]"
             )
 
-        # ── SNS::タグの検出と処理 ──
-        sns_posts = _extract_sns_tags(diary_text)
-        sns_queue_ids = []
-        if sns_posts:
-            print(f"📱 SNS::タグを {len(sns_posts)} 件検出")
-            for i, sns_text in enumerate(sns_posts):
-                try:
-                    generated = _generate_sns_post(sns_text)
-                    queue_id = f"{current_date_str.replace('-', '')}_{i+1}"
-                    queue_item = {
-                        "id": queue_id,
-                        "original_text": sns_text,
-                        "generated_post": generated,
-                        "created_at": datetime.now().isoformat(),
-                        "approved_at": None,
-                        "posted_at": None,
-                        "threads_post_id": None,
-                    }
-                    gcs_io.save_json_to_gcs(f"sns_queue/pending/{queue_id}.json", queue_item)
-                    sns_queue_ids.append(queue_id)
-                    print(f"  ✅ SNS投稿キューに追加: {queue_id}")
-                except Exception as e:
-                    print(f"  ⚠️ SNS投稿の生成に失敗: {e}")
-
         result = {
             "status": "ok",
             "date": current_date_str,
@@ -189,17 +200,6 @@ def process_diary(request):
             "total_nodes": len(updated_master.get("nodes", [])),
             "total_edges": len(updated_master.get("edges", [])),
         }
-        if sns_queue_ids:
-            result["sns_pending"] = sns_queue_ids
-            result["sns_generated_posts"] = []
-            for qid in sns_queue_ids:
-                item = gcs_io.load_json_from_gcs(f"sns_queue/pending/{qid}.json")
-                if item:
-                    result["sns_generated_posts"].append({
-                        "id": qid,
-                        "original": item["original_text"],
-                        "generated": item["generated_post"],
-                    })
 
         print(f"✅ 処理完了: {json.dumps(result, ensure_ascii=False)}")
         return json.dumps(result, ensure_ascii=False), 200
@@ -222,6 +222,29 @@ def _extract_date(subject: str) -> str:
         y, m, d = match.groups()
         return f"{y}-{int(m):02d}-{int(d):02d}"
     return datetime.now().strftime("%Y-%m-%d")
+
+
+def _sync_analysis_to_neo4j(diary_node: dict) -> None:
+    """Antigravity分析結果をNeo4jの日記ノードにも反映する。"""
+    if not os.getenv("NEO4J_URI"):
+        return
+    try:
+        from neo4j_client import Neo4jClient
+
+        client = Neo4jClient()
+        client.upsert_node_batch_simple([diary_node])
+        client.close()
+        print("✅ Neo4jの日記ノードへ分析結果を同期しました")
+    except Exception as e:
+        print(f"⚠️ Neo4j分析結果同期をスキップ: {e}")
+
+
+def _extract_title(subject: str) -> str:
+    """件名からタイトルを抽出する。タグ部分を除去して返す。"""
+    title = re.sub(r'\[.*?\]', '', subject).strip()
+    if not title:
+        title = subject.strip()
+    return title or "無題"
 
 
 def _make_diary_filename(subject: str, date_str: str) -> str:
@@ -300,72 +323,3 @@ def _add_diary_metadata(daily_graph: dict, current_date_str: str, source_file: s
 
     return daily_graph
 
-
-def _extract_sns_tags(diary_text: str) -> list:
-    """日記本文からSNS::タグの内容を全て抽出する。"""
-    results = []
-    lines = diary_text.split("\n")
-    i = 0
-    while i < len(lines):
-        line = lines[i].strip()
-        if line.startswith("SNS::"):
-            # SNS::以降のテキストを取得（複数行対応）
-            content = line[5:].strip()
-            i += 1
-            # 次のタグや空行2連続まで後続行も含める
-            empty_count = 0
-            while i < len(lines):
-                next_line = lines[i].strip()
-                if next_line.startswith("SNS::") or next_line.startswith("BLOG::") or next_line.startswith("予定::"):
-                    break
-                if next_line == "":
-                    empty_count += 1
-                    if empty_count >= 2:
-                        break
-                else:
-                    empty_count = 0
-                content += "\n" + next_line
-                i += 1
-            content = content.strip()
-            if content:
-                results.append(content)
-        else:
-            i += 1
-    return results
-
-
-def _generate_sns_post(original_text: str) -> str:
-    """Gemini APIでSNS用の投稿文を生成する。
-
-    500文字以内でリーチしやすく校正する。
-    """
-    prompt = f"""以下のテキストをThreadsに投稿するための文章に校正してください。
-
-元のテキスト:
----
-{original_text}
----
-
-ルール:
-- 500文字以内に収める（絶対に超えないこと）
-- 元の内容の本質と著者の声を保つ
-- SNSでのリーチを最大化するよう工夫する
-- 最初の1行で読者の興味を引くフックを入れる
-- 適切なハッシュタグを2〜3個追加する
-- 絵文字は控えめに使う（0〜2個）
-- 投稿文のみを返す（説明や引用符は不要）
-
-投稿文:"""
-
-    try:
-        result = llm_graph_builder.call_gemini_api(prompt)
-        # 500文字制限の強制
-        if len(result) > 500:
-            result = result[:497] + "..."
-        return result.strip()
-    except Exception as e:
-        print(f"⚠️ SNS投稿の生成に失敗: {e}")
-        # フォールバック: 元テキストをそのまま使う
-        if len(original_text) > 500:
-            return original_text[:497] + "..."
-        return original_text

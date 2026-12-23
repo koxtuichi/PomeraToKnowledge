@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /diaries/{diaryId} {
+      // パスワード保護はJSレイヤーで行うため、Firestoreは全公開
+      allow read, write: if true;
+    }
+  }
+}

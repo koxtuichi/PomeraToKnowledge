@@ -25,6 +25,16 @@ const CONFIG = {
 };
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// DIARY メール検知 — Cloud Function に転送する
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+const DIARY_CONFIG = {
+    CF_URL_KEY: 'DIARY_CF_URL',  // スクリプトプロパティのキー名
+    GMAIL_QUERY: 'subject:DIARY is:unread newer_than:1h'
+};
+
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // 重複防止ユーティリティ
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -320,37 +330,33 @@ function testBlogTrigger() {
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// STORY メール検知 — トリガーから1分間隔で呼び出される
+// DIARY メール検知 — トリガーから1分間隔で呼び出される
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-const STORY_CONFIG = {
-    EVENT_TYPE: 'pomera-story',
-    GMAIL_QUERY: 'subject:STORY is:unread newer_than:1h -subject:POMERA -subject:BLOG'
-};
-
-function checkStoryMail() {
+function checkDiaryMail() {
     // 防御1: 排他制御
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(3000)) {
-        console.log('⏳ 他のSTORYトリガーが処理中。スキップします');
+        console.log('⏳ 他のDIARYトリガーが処理中。スキップします');
         return;
     }
 
     try {
-        const threads = GmailApp.search(STORY_CONFIG.GMAIL_QUERY);
+        const threads = GmailApp.search(DIARY_CONFIG.GMAIL_QUERY);
 
         if (threads.length === 0) {
             return;
         }
 
-        console.log(`📖 ${threads.length} 件のSTORYメールを検出`);
+        console.log(`📔 ${threads.length} 件のDIARYメールを検出`);
 
         const msg = threads[0].getMessages()[threads[0].getMessageCount() - 1];
         const msgId = msg.getId();
         const subject = threads[0].getFirstMessageSubject();
+        const body = msg.getPlainBody();
 
         // 防御3: メッセージID重複チェック
-        if (isAlreadyProcessed(msgId, 'STORY')) {
+        if (isAlreadyProcessed(msgId, 'DIARY')) {
             threads.forEach(thread => thread.markRead());
             return;
         }
@@ -358,21 +364,32 @@ function checkStoryMail() {
         // 防御2: 先に既読化
         threads.forEach(thread => thread.markRead());
 
-        const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
-        if (!token) {
-            console.error('❌ GITHUB_TOKEN がスクリプトプロパティに設定されていません');
+        const cfUrl = PropertiesService.getScriptProperties().getProperty(DIARY_CONFIG.CF_URL_KEY);
+        if (!cfUrl) {
+            console.error('❌ DIARY_CF_URL がスクリプトプロパティに設定されていません');
             threads.forEach(thread => thread.markUnread());
             return;
         }
 
-        const success = triggerGitHubActionsWithEvent(token, subject, STORY_CONFIG.EVENT_TYPE);
+        // Cloud Function に HTTP POST
+        const payload = JSON.stringify({ subject: subject, body: body, source: 'pomera' });
+        const options = {
+            method: 'post',
+            contentType: 'application/json',
+            payload: payload,
+            muteHttpExceptions: true
+        };
+
+        const response = UrlFetchApp.fetch(cfUrl, options);
+        const statusCode = response.getResponseCode();
+        const success = statusCode >= 200 && statusCode < 300;
 
         if (success) {
-            markAsProcessed(msgId, 'STORY');
-            console.log('✅ Story GitHub Actions をトリガーしました');
+            markAsProcessed(msgId, 'DIARY');
+            console.log(`✅ Diary Cloud Function を呼び出しました (status=${statusCode})`);
         } else {
             threads.forEach(thread => thread.markUnread());
-            console.error('⚠️ Storyトリガー失敗のため未読に戻しました');
+            console.error(`⚠️ Diary Cloud Function 失敗 (status=${statusCode})。未読に戻しました`);
         }
 
     } finally {
@@ -380,14 +397,25 @@ function checkStoryMail() {
     }
 }
 
-function testStoryTrigger() {
-    const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
-    if (!token) {
-        console.error('❌ GITHUB_TOKEN が未設定です');
+function testDiaryTrigger() {
+    const cfUrl = PropertiesService.getScriptProperties().getProperty(DIARY_CONFIG.CF_URL_KEY);
+    if (!cfUrl) {
+        console.error('❌ DIARY_CF_URL が未設定です');
         return;
     }
-    const success = triggerGitHubActionsWithEvent(token, '[TEST] STORYテスト送信', STORY_CONFIG.EVENT_TYPE);
-    console.log(success ? '✅ 小説テスト成功！' : '❌ 小説テスト失敗');
+    const payload = JSON.stringify({
+        subject: '[DIARY]テスト送信',
+        body: '今日はテストの日でした。ちゃんと動いていますか。',
+        source: 'pomera'
+    });
+    const response = UrlFetchApp.fetch(cfUrl, {
+        method: 'post',
+        contentType: 'application/json',
+        payload: payload,
+        muteHttpExceptions: true
+    });
+    const success = response.getResponseCode() >= 200 && response.getResponseCode() < 300;
+    console.log(success ? `✅ DIARYテスト成功！` : `❌ DIARYテスト失敗 (status=${response.getResponseCode()})`);
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -588,7 +616,7 @@ function testFinCtxTrigger() {
 /** 処理済みIDの一覧を確認する（デバッグ用） */
 function showProcessedIds() {
     const props = PropertiesService.getScriptProperties();
-    const categories = ['POMERA', 'BLOG', 'STORY', 'SECBLOG', 'FINCTX'];
+    const categories = ['POMERA', 'BLOG', 'SECBLOG', 'FINCTX', 'DIARY'];
 
     categories.forEach(cat => {
         const raw = props.getProperty(`PROCESSED_${cat}`) || '[]';
@@ -599,7 +627,7 @@ function showProcessedIds() {
 /** 処理済みIDをリセットする（トラブル時に使用） */
 function resetProcessedIds() {
     const props = PropertiesService.getScriptProperties();
-    const categories = ['POMERA', 'BLOG', 'STORY', 'SECBLOG', 'FINCTX'];
+    const categories = ['POMERA', 'BLOG', 'SECBLOG', 'FINCTX', 'DIARY'];
 
     categories.forEach(cat => {
         props.deleteProperty(`PROCESSED_${cat}`);

@@ -381,6 +381,13 @@ def merge_graphs(master, daily):
                 print(f"   🔄 Updating status for {nid}: {existing.get('status')} -> {node['status']}")
                 existing['status'] = node['status']
             
+            if 'current_state' in node:
+                existing['current_state'] = node['current_state']
+                
+            if 'update_history' in node:
+                existing_history = existing.get('update_history', [])
+                existing['update_history'] = existing_history + node['update_history']
+            
             if 'date' in node:
                 existing['date'] = node['date']
             
@@ -515,7 +522,75 @@ def merge_graphs(master, daily):
     today_str = datetime.now().strftime("%Y-%m-%d")
     apply_emotion_decay(master, daily_node_ids, today_str)
 
+    # --- 6. Neo4j Aura Free への書き込み (二重書き) ---
+    _sync_to_neo4j(daily, master, daily_node_ids, _make_edge_key_set(daily), today_str)
+
     return master
+
+
+def _sync_to_neo4j(daily: dict, master: dict, daily_node_ids: set, daily_edge_keys: set, today_str: str) -> None:
+    """マージ後に差分ノード・エッジを Neo4j へ同期する。
+
+    接続情報が未設定、またはパッケージが未インストールの場合はスキップ。
+    """
+    try:
+        import sys
+        _script_dir = os.path.dirname(os.path.abspath(__file__))
+        if _script_dir not in sys.path:
+            sys.path.insert(0, _script_dir)
+
+        from neo4j_client import Neo4jClient
+
+        uri = os.getenv("NEO4J_URI", "")
+        if not uri:
+            print("ℹ️  NEO4J_URI 未設定のため Neo4j 同期をスキップします。")
+            return
+
+        print("🔗 Neo4j Aura Free へ同期中...")
+        client = Neo4jClient()
+
+        touched_node_ids = set(daily_node_ids)
+        for edge in daily.get("edges", []):
+            if edge.get("source"):
+                touched_node_ids.add(edge["source"])
+            if edge.get("target"):
+                touched_node_ids.add(edge["target"])
+
+        def _edge_key(edge: dict) -> str:
+            return f"{edge.get('source', '')}|{edge.get('target', '')}|{edge.get('type', 'UNKNOWN')}"
+
+        # Neo4jには daily の薄い差分ではなく、マージ後の完全な最新状態を送る。
+        # これにより status/current_state/update_history がNeo4j側でも失われない。
+        synced_nodes = [
+            node for node in master.get("nodes", [])
+            if node.get("id") in touched_node_ids
+        ]
+        synced_edges = [
+            edge for edge in master.get("edges", [])
+            if (
+                _edge_key(edge) in daily_edge_keys
+                or edge.get("source") in touched_node_ids
+                or edge.get("target") in touched_node_ids
+            )
+        ]
+
+        node_count = client.upsert_node_batch_simple(synced_nodes)
+        edge_count = client.upsert_edge_batch_simple(synced_edges)
+        print(f"   📤 最新状態ノード {node_count}件 / 関連エッジ {edge_count}件 を同期しました。")
+
+        # 感情減衰をNeo4jにも反映
+        client.apply_emotion_decay_cypher(daily_node_ids, today_str)
+
+        # ウェイト減衰をNeo4jにも反映
+        client.apply_weight_decay_cypher(daily_node_ids, daily_edge_keys)
+
+        client.close()
+        print("✅ Neo4j 同期完了")
+
+    except ImportError as e:
+        print(f"ℹ️  Neo4j クライアント未準備のためスキップ: {e}")
+    except Exception as e:
+        print(f"⚠️  Neo4j 同期エラー (処理は継続): {e}")
 
 def main():
     parser = argparse.ArgumentParser(description="Merge a daily knowledge graph into the master graph.")

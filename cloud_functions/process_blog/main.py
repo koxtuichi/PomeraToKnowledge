@@ -51,14 +51,18 @@ def process_blog(request):
 
         print(f"📝 ブログ草案を受信: 件名={subject}, 文字数={len(body)}")
 
-        # ── ナレッジグラフと文体ガイドを読込 ──
-        graph_data = gcs_io.load_json_from_gcs("knowledge_graph.jsonld")
+        # ── 文体ガイドを読込 ──
         writing_style = gcs_io.load_text_from_gcs("writing_style.md")
 
-        # ── コンテキスト抽出 ──
+        # ── コンテキスト抽出 (Neo4j) ──
         context = ""
-        if graph_data:
-            context = blog_article_writer.extract_blog_context(graph_data)
+        try:
+            from neo4j_blog_queries import Neo4jBlogContextClient
+            client = Neo4jBlogContextClient()
+            context = client.extract_blog_context()
+            client.close()
+        except Exception as e:
+            print(f"⚠️ Neo4jコンテキストの取得に失敗 (処理は継続): {e}")
 
         # ── ブログ記事を生成 ──
         print("🔄 Geminiでブログ記事を生成中...")
@@ -85,7 +89,7 @@ def process_blog(request):
                 draft=True
             )
             if result:
-                hatena_url = hatena_publisher.extract_url_from_response(result)
+                hatena_url = result.get("url", "")
                 print(f"✅ はてなブログに下書き投稿: {hatena_url}")
         except Exception as e:
             print(f"⚠️ はてなブログへの投稿に失敗: {e}")

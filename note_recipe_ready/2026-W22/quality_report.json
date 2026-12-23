@@ -1,0 +1,139 @@
+{
+  "week_id": "2026-W22",
+  "passed": true,
+  "items": [
+    {
+      "article_id": "pomera_daily_2026-W22_01",
+      "quality": {
+        "privacy": true,
+        "privacy_terms": [],
+        "non_prompt_sale": true,
+        "banned_terms": [],
+        "actionability": true,
+        "visible_char_count": 2586,
+        "length_ok": true,
+        "length_range": [
+          2000,
+          3000
+        ],
+        "source_traceability": true,
+        "fallback": false,
+        "passed": true
+      }
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_02",
+      "quality": {
+        "privacy": true,
+        "privacy_terms": [],
+        "non_prompt_sale": true,
+        "banned_terms": [],
+        "actionability": true,
+        "visible_char_count": 2526,
+        "length_ok": true,
+        "length_range": [
+          2000,
+          3000
+        ],
+        "source_traceability": true,
+        "fallback": false,
+        "passed": true
+      }
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_03",
+      "quality": {
+        "privacy": true,
+        "privacy_terms": [],
+        "non_prompt_sale": true,
+        "banned_terms": [],
+        "actionability": true,
+        "visible_char_count": 2509,
+        "length_ok": true,
+        "length_range": [
+          2000,
+          3000
+        ],
+        "source_traceability": true,
+        "fallback": false,
+        "passed": true
+      }
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_04",
+      "quality": {
+        "privacy": true,
+        "privacy_terms": [],
+        "non_prompt_sale": true,
+        "banned_terms": [],
+        "actionability": true,
+        "visible_char_count": 2535,
+        "length_ok": true,
+        "length_range": [
+          2000,
+          3000
+        ],
+        "source_traceability": true,
+        "fallback": false,
+        "passed": true
+      }
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_05",
+      "quality": {
+        "privacy": true,
+        "privacy_terms": [],
+        "non_prompt_sale": true,
+        "banned_terms": [],
+        "actionability": true,
+        "visible_char_count": 2451,
+        "length_ok": true,
+        "length_range": [
+          2000,
+          3000
+        ],
+        "source_traceability": true,
+        "fallback": false,
+        "passed": true
+      }
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_06",
+      "quality": {
+        "privacy": true,
+        "privacy_terms": [],
+        "non_prompt_sale": true,
+        "banned_terms": [],
+        "actionability": true,
+        "visible_char_count": 2582,
+        "length_ok": true,
+        "length_range": [
+          2000,
+          3000
+        ],
+        "source_traceability": true,
+        "fallback": false,
+        "passed": true
+      }
+    },
+    {
+      "article_id": "pomera_daily_2026-W22_07",
+      "quality": {
+        "privacy": true,
+        "privacy_terms": [],
+        "non_prompt_sale": true,
+        "banned_terms": [],
+        "actionability": true,
+        "visible_char_count": 2555,
+        "length_ok": true,
+        "length_range": [
+          2000,
+          3000
+        ],
+        "source_traceability": true,
+        "fallback": false,
+        "passed": true
+      }
+    }
+  ]
+}

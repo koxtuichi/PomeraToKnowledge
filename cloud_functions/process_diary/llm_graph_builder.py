@@ -1,7 +1,8 @@
 import os
 import json
 import argparse
-from datetime import datetime
+import re
+from datetime import datetime, timedelta
 import requests
 from typing import Dict, Any, List, Optional
 
@@ -25,79 +26,70 @@ EXTRACTION_SYSTEM_PROMPT = """
 
 # 抽出対象（ノードの種類）
 
-1. **タスク**: 具体的、または抽象的な「やるべきこと」。
-   - status: "未着手" / "進行中" / "完了" / "保留"
-2. **制約（重力）**: タスクの実行を妨げる要因。
-   - 種類: "時間不足" / "疲労" / "技術的課題" / "感情的ブレーキ" / "物理的障害" / "リソース不足" / "その他"
-3. **知見**: 試行錯誤から得られた教訓や、将来の資産に繋がりそうな気づき。
-4. **感情**: その時の感情。タスクの原動力、または阻害要因になる。
+1. **目標**: ユーザーが達成したいこと・欲しいもの・実現したい状態。
+   - 例: 「車を買う」「体重79kgになる」「ブログを継続する」
+   - status: "未着手" / "進行中" / "達成" / "保留" / "中止"
+   - current_state: 最新の状態を1〜2文で記述する。例: 「車は購入済み。納車待ち。」
+   - update_history: 目標に関する出来事・進捗・判断の変遷を時系列で持つ。
+2. **課題**: 困っていること・解決したいこと・目標達成を難しくしているテーマ。
+   - タスクは「やること」の単位だが、課題は「テーマ」の単位。例: 「犬との信頼関係」「副業とフルタイムの両立」
+   - status: "未解決" / "改善中" / "解決済"
+   - current_state: 現時点での状況を1〜2文で記述
+   - update_history: 時系列の変遷リスト（詳細は後述）
+3. **制約**: 目標・課題・タスクを進めるうえで詰まっていること、迷い、外部条件、感情的ブレーキ。
+   - 例: 「予算が不安」「妻の合意が必要」「先約がいる」「時間が足りない」
+   - constraint_type: "時間" / "環境" / "感情" / "お金" / "人間関係" / "技術" / "外部条件" / "その他"
+4. **出来事**: 日記中で実際に起きた進捗・会話・判断・購入・失敗などの事実。
+   - 明示された日付があればその日付を `date` に入れる。年がなければ日記の日付の年で補完する。
+   - 例: 「中古店で車を見た」「妻に相談した」「購入手続きに進んだ」
+5. **解決策**: 課題に対して試みている・試みた解決方法・やり方。
+   - 対応する課題ノードIDをエッジで接続すること
+   - update_history: 課題と同様に変遷リストを持つ
+6. **結果**: 解決策を試みて実際にどうなったか。
+   - 対応する解決策ノードIDをエッジで接続すること
+7. **感想**: 結果や出来事に対する主観的な評価・気づき・感触。
+   - 感情ノードより長期的・内省的なもの。感情ノードは瞬間的な感情状態を表す。
+8. **知見**: 試行錯誤から得られた教訓や、将来の資産に繋がりそうな気づき。
+   - update_history: 知見が深まった場合変遷リストを持つ
+9. **感情**: その時の感情。タスクの原動力、または阻害要因になる。
    - sentiment: -1.0 から 1.0 の数値
    - emotion_category: 「喜び」「達成感」「不安」「怒り」「その他」の5分類から必ず選択
    - trigger: その感情が生まれた具体的なきっかけ（1文で記述）
-5. **人物**: 日記に登場する人。
-6. **出来事**: 起きた具体的なイベント。
-   - status: "予定" / "完了" / "中止"
-7. **目標**: 長期的に目指すもの。
-   - status: "進行中" / "達成" / "断念"
-8. **プロジェクト**: 継続的な取り組み。
-9. **概念**: 抽象的な概念や状態。
-10. **場所**: 場所。
-11. **日記**: 日記エントリそのもの。
-12. **購入希望**: 「もっているのがぐれがきている」「買いたい」「欲しい」「植え替えたい」「改辺したい」など、買いたいものややりたい事に関する記述。
-    - cost: 金額の目安（言及されている場合のみ、整数円）
-    - priority: 「高」（生活上必要不可欠）「中」（近い将来に欲しい）「低」（いつか欲しい）の3分類
-    - status: 「検討中」 / 「購入済」 / 「キャンセル」
-13. **月次クレカ請求**: 日記でクレジットカードの月次請求額を記録した記述。「セゾンゴールド::171412」「2月のクレカ請求」のような記述から抽出する。
-    - id形式: 「月次クレカ請求:カード名:YYYY-MM」（例: 「月次クレカ請求:セゾンゴールド:2026-02」）
-    - card_name: カード名（文字列）
-    - month: 対象月（YYYY-MM形式）
-    - amount: 請求額（整数・円）
-    - 請求額が0円のカードも含めること
-14. **月次収入**: 日記で収入を記録した記述。「knowbeから〇〇万円の振込」「今月の収入は〇〇円」のような記述から抽出する。
-    - id形式: 「月次収入:収入源名:YYYY-MM」（例: 「月次収入:knowbe:2026-02」）
-    - source: 収入源名（文字列）
-    - month: 対象月（YYYY-MM形式）
-    - amount: 収入額（整数・円）
-    - note: 補足（税抜き/税込み等）
-
+10. **タスク**: 具体的、または抽象的な「やるべきこと」。
+   - status: "未着手" / "進行中" / "完了" / "保留"
+11. **日記**: 日記エントリそのもの。（必ず1つ作成すること）
 
 # 関係性（エッジの種類）
 
 | 関係名 | 方向 | 意味 |
 |--------|------|------|
-| 阻害する | 制約 → タスク | この制約がタスクの実行を妨げている |
-| 原動力になる | 感情/知見 → タスク | この感情や知見がタスクを推進する力になる |
-| 一部である | 知見 → プロジェクト | この知見がプロジェクトの一部を構成する |
+| 解決策として | 解決策 → 課題 | この解決策がこの課題に対応している |
+| 結果として | 結果 → 解決策 | この解決策を試みた結果 |
+| 進捗として | 出来事/結果 → 目標/課題 | 目標や課題の経緯を構成する出来事 |
+| 制約として | 制約 → 目標/課題/タスク | 目標・課題・タスクを難しくしている要因 |
+| 感想として | 感想 → 結果/課題 | 結果や課題に対する主観的評価 |
+| 促進する | 感情/知見 → タスク | 推進する力になる |
+| 阻害する | 感情/課題 → タスク | 実行を妨げる要因になる |
 | 言及する | 日記 → 各ノード | 日記内で触れたもの |
-| 引き起こす | 出来事 → 感情/知見 | 因果関係 |
-| 参加する | 人物 → 出来事 | 人物が出来事に参加 |
-| 場所で | 出来事 → 場所 | 出来事が起きた場所 |
-| 対象にする | タスク → 人物/概念 | タスクの対象 |
-| 計画する | プロジェクト → タスク | プロジェクトに属するタスク |
-| 解決する | 知見/タスク → 制約 | 制約を解消する手段 |
 | 関連する | 任意 → 任意 | その他の関係 |
-| 欲しがる | 人物/日記 → 購入希望 | 購入希望との関連 |
 
 # 抽出ルール
-1. **制約の抽出を重視**: 日記からタスクだけでなく、そのタスクを阻害している「重力」を積極的に見つけてください。
-   - 時間がない → 制約「時間不足」→ 阻害する → タスク
-   - 疲れている → 制約「疲労」→ 阻害する → タスク
-   - やり方がわからない → 制約「技術的課題」→ 阻害する → タスク
-   - やる気が出ない → 制約「感情的ブレーキ」→ 阻害する → タスク
+1. **目標・課題・解決策の抽出を重視**: 単なるタスクの羅列ではなく、長期的な「目標」と、それを難しくしている「課題・制約」、試した「解決策」や「結果」を積極的に見つけてください。
 
-2. **感情の原動力を抽出**: ポジティブな感情やモチベーションもグラフに入れてください。
+2. **最新ステータスを必ず更新**: 日記本文に「買えた」「購入できた」「完了した」「達成した」「解決した」などの記述がある場合、対応する目標・課題・タスクの status と current_state を最新状態にしてください。
+   - 例: 「車を購入できた」→ 目標「車を買う」の status は "達成"、current_state は「車は購入済み。納車待ち。」にする。
 
-3. **既存タスクとの照合**: コンテキストに「既存のタスク・目標一覧」が提供されます。日記が既存タスク・目標の進捗に言及している場合、新しいノードを作らず既存IDを再利用してください。
-   - **重要**: 日記が既存の目標や目標について触れている場合は、必ず「日記ノード → 目標ノード」の `言及する` エッジを出力してください（例: モンスターデザインについて書いた → `日記:XXXX -[言及する]-> 目標:RealisticDesign`）。直接のノード更新がなくても言及エッジは必須です。
+3. **経緯を消さない**: 同じ目標・課題・解決策に再度言及した場合、新しいノードを作らず既存IDを再利用し、update_history に新しい進捗を追記してください。過去の経緯は消さないでください。
 
-4. **タグの付与**: ユーザーが `Task::xxx` や `予定::xxx` のようなタグを使う場合はそのまま解析してください。
+4. **出来事でタイムラインを作る**: 目標や課題の経緯になる具体的な事実は `出来事` ノードとして抽出し、`進捗として` エッジで目標・課題に接続してください。
+   - 本文内に「4/1」「4月1日」などの日付が書かれている場合、その出来事と update_history の date にはその日付を使ってください。
 
-5. **全て日本語**: label と detail は必ず日本語で書いてください。
+5. **感情と知見の抽出**: ポジティブな感情やモチベーション、得られた知見を課題やタスクと結びつけてください。
 
-6. **購入希望ノードのstatus更新（重要）**: 日記に「〇〇を買った」「〇〇を購入した」「〇〇が届いた」「〇〇を注文した」という記述があった場合、既存の購入希望ノードの中でその商品に相当するものを探し、同じIDでstatus=「購入済」として出力してください。
-   - 例: 既存ノード「購入希望:おむつ」があり、日記に「おむつを購入した」と書かれていたら → id=\"購入希望:おむつ\", status=\"購入済\" を出力する
-   - 例: 既存ノード「購入希望:蒼馬のオムツ」があり、日記に「蒼馬のオムツを買った」と書かれていたら → id=\"購入希望:蒼馬のオムツ\", status=\"購入済\" を出力する
-   - 消耗品（おむつ・粉ミルク・猫の餌など）が再び「足りなくなった」「また必要」と書かれていたらstatus=\"検討中\"に戻してください
+6. **既存ノードとの照合**: コンテキストに「既存のノード一覧」が提供されます。同じ目標・課題・タスクについて言及している場合、新しいノードを作らず既存IDを再利用してください。
+   - **重要**: 日記が既存の課題等に触れている場合は、必ず「日記ノード → 各ノード」の `言及する` エッジを出力してください。
+
+4. **すべて日本語**: label と detail は必ず日本語で書いてください。
 
 # コンテキスト判定
 
@@ -119,20 +111,32 @@ EXTRACTION_SYSTEM_PROMPT = """
 {
   "id": "種別:一意な名前",
   "label": "表示名（日本語）",
-  "type": "タスク/制約/知見/感情/人物/出来事/目標/プロジェクト/概念/場所/日記",
+  "type": "目標/課題/制約/出来事/解決策/結果/感想/知見/感情/タスク/日記",
   "detail": "説明（日本語）",
   "status": "該当する場合のみ",
+  "current_state": "課題ノード等の場合: 現時点での状況（1〜2文）",
+  "update_history": [
+    {
+      "date": "YYYY-MM-DD（この日記の日付）",
+      "diary_id": "日記ノードのID",
+      "content": "この日の日記でこのノードについて書かれた内容（1〜3文で要約）",
+      "state": "この時点での状態（課題ならその時点での課題の状況）"
+    }
+  ],
   "sentiment": "感情ノードの場合 -1.0〜1.0（原点値として保持）",
   "emotion_category": "感情ノードの場合: 喜び/達成感/不安/怒り/その他",
-  "trigger": "感情ノードの場合: その感情が生まれたきっかけ（1文）",
-  "date": "該当する場合 YYYY-MM-DD",
-  "category": "役割カテゴリ（エンジニア、父親、夫 など）",
-  "context": "knowbe/saiteki/private/shared",
-  "tags": ["タグ配列"],
-  "constraint_type": "制約ノードの場合: 時間不足/疲労/技術的課題/感情的ブレーキ/物理的障害/リソース不足/その他",
-  "cost": "購入希望ノードの場合のみ: 金額の目安（整数円）、不明なら null",
-  "priority": "購入希望ノードの場合のみ: 高/中/低"
+  "trigger": "感情ノードの場合: そのきっかけ（1文）",
+  "date": "該当する場合 YYYY-MM-DD。本文内に明示日付があればその日付を優先",
+  "context": "knowbe/saiteki/private/shared"
 }
+
+# update_history の運用ルール
+- 課題・知見・目標・解決策ノードは update_history を持つ。
+- 初回登場時: update_history に1件追加する。current_state も設定する。
+- 同じノードが後の日記で再度言及された場合: update_history に新しいエントリを**追記**し、current_state を最新内容で**上書き**する。
+- 既存コンテキストに既存ノード一覧が提供されている場合、そのノードのupdate_historyを引き継ぎ、新しいエントリだけ末尾に追加すること。
+- update_history は時系列で並べること（古い順）。
+- 本文内に明示日付がある進捗は、その日付を update_history.date に入れる。明示日付がなければこの日記の日付を使う。
 
 # エッジ構造
 {
@@ -157,27 +161,25 @@ ANALYSIS_SYSTEM_PROMPT = """
 
 # 分析のアプローチ
 
-1. **重力マップの作成**: 各タスクにどんな制約（重力）がかかっているかを整理する
+1. **課題マップの作成**: タスク群に対して、現在直面している「課題」を整理する
 2. **エネルギーの発見**: どんな感情や知見がタスクの原動力になるかを見つける
-3. **重力軽減の提案**: 制約を解消・軽減する具体的なアクションを提案する
-   - 「やるかやらないか」二択ではなく、「どうすれば重力を軽くできるか」を考える
-   - 例: 「副業の重力が強すぎるから、掃除の優先度を下げて、代わりに5分で終わるこの作業をしよう」
-   - 例: 「粘着剤を剥がす方法をGeminiで検索して解決する」
+3. **課題の解決提案**: 課題を解消・軽減する具体的なアクションを提案する
+   - 「やるかやらないか」二択ではなく、「どうすればうまく進むか」を考える
    - 例: 「副業が一段落するまで掃除は土曜のみに設定変更しよう」
 
 # 出力フォーマット
 出力は必ず以下のJSON形式に従ってください。
 
 {
-  "coach_comment": "ユーザーの心に寄り添い、重力と向き合う短いメッセージ（3-5文）",
+  "coach_comment": "ユーザーの心に寄り添うメッセージ（3-5文）",
   "gravity_map": [
     {
       "task": "タスク名",
       "task_id": "タスクのID",
       "constraints": [
         {
-          "name": "制約名",
-          "type": "時間不足/疲労/技術的課題/感情的ブレーキ/物理的障害/リソース不足",
+          "name": "制約・課題名",
+          "type": "時間/環境/感情/お金/人間関係/技術/外部条件/その他",
           "severity": "高/中/低"
         }
       ],
@@ -209,6 +211,27 @@ ANALYSIS_SYSTEM_PROMPT = """
       "emotion": "感情名",
       "sentiment": -1.0,
       "context": "その感情が生じた文脈"
+    }
+  ],
+  "value_shift_topics": [
+    {
+      "category": "価値カテゴリ名（例: 創作・表現）",
+      "direction": "up/down/steady",
+      "delta_label": "以前より前に出ている/以前より少し落ち着いている/観察中",
+      "evidence_summary": "直近の日記と比較期間から見える、断定しない根拠要約",
+      "recent_examples": [
+        {
+          "date": "YYYY-MM-DD",
+          "summary": "生の日記本文ではなく、短く丸めた要約"
+        }
+      ],
+      "impact": "行動や感情への影響の可能性（診断ではなく仮説として書く）",
+      "question": "次に考えるための穏やかな問い",
+      "confidence": "高/中/低",
+      "comparison_window": {
+        "recent_days": 14,
+        "baseline_days": 60
+      }
     }
   ],
   "upcoming_schedule": [
@@ -271,6 +294,7 @@ ANALYSIS_SYSTEM_PROMPT = """
   - すでに「買った」「届いた」「注文済み」など完了している品目は shopping_list に含めないでください。
   - 家族全員に共通する日用品・食料品も含めてください。日記に言及がなければ空配列で構いません。
 - 「family_digest」には ROLEtoKNOWLEDGE の役割定義に記載されている家族メンバーに関する情報を抽出してください。日記に家族の話題がなければ空で構いません。
+- 「value_shift_topics」は「価値観が変わった」と断定せず、「最近の日記では以前よりこのテーマが前に出ているようです」のような観察表現にしてください。心理診断や人格断定、生の日記本文の長い引用、家族名・金額・健康状態など機微情報の露出は避けてください。
 - 「blog_seeds」にはユーザーの日記から1話完結のフィクション短編小説の着想を提案してください。星新一のショートショートのような、匿名的で寓話的な物語です。ユーザーの体験をそのまま書くのではなく、テーマや感情を抽出して架空の物語にする前提です。readiness が「高」なものは、感情やエピソードが十分に濃く、すぐに執筆できるものです。
 - 「blog_ideas」にはこの日記の内容からブログ記事として書けそうなアイディアをLLMが能動的に提案してください。
   - 「ブログアイディア::」という記法がなくても、日記の体験・気づき・感情・出来事から積極的に2〜3件提案してください。
@@ -569,6 +593,236 @@ def build_diary_history(master_graph: Dict[str, Any], max_days: int = 30) -> str
     return "\n".join(lines)
 
 
+VALUE_SHIFT_DEFS = [
+    {
+        "label": "家族・つながり",
+        "keywords": ["家族", "妻", "沙也香", "沙也加", "蒼馬", "父親", "一緒", "相談", "共有", "チーム", "メンバー", "感謝"],
+        "impact": "つながりの記述が増えると、協力や感謝が行動の支えになりやすい一方、自分の時間との配分も気になりやすくなります。",
+        "question": "このテーマが前に出ると、今週どの場面が少し動きやすくなりますか？",
+    },
+    {
+        "label": "創作・表現",
+        "keywords": ["ブログ", "ポメラ", "YouTube", "発信", "執筆", "小説", "描く", "描いた", "動画", "書籍", "記事", "表現", "原稿"],
+        "impact": "形にして外へ出すテーマが前に出ると、達成感が増えやすい一方、未完了の種も増えやすくなります。",
+        "question": "今週の小さな一手にするとしたら、どの表現を少しだけ形にしますか？",
+    },
+    {
+        "label": "探究・成長",
+        "keywords": ["読書", "学び", "学ぶ", "学習", "AI", "研究", "知見", "NotebookLM", "試す", "試した", "試行", "改善", "技術", "分析", "実験"],
+        "impact": "学びや改善の手がかりが増えると、迷いを構造化しやすくなりますが、調べる量が増えて着手が重くなることもあります。",
+        "question": "この学びを、今日の行動に一つだけつなげるなら何がよさそうですか？",
+    },
+    {
+        "label": "自由・選択",
+        "keywords": ["自由", "選択", "収益", "独立", "転職", "社員化", "ストックオプション", "主体", "裁量", "自分で選", "自分のため"],
+        "impact": "自分で選ぶ感覚が前に出ると、納得感のある行動を選びやすくなります。",
+        "question": "いま選び直せる余地があるとしたら、どこに小さく作れそうですか？",
+    },
+    {
+        "label": "安心・整える",
+        "keywords": ["安心", "不安", "貯金", "支出", "確定申告", "体重", "健康", "整理", "条件", "手取り", "お金", "掃除"],
+        "impact": "整えるテーマが前に出ると、曖昧な不安を扱いやすくなります。",
+        "question": "見える形にすると少し軽くなりそうなものは何ですか？",
+    },
+]
+
+
+def _parse_value_shift_date(node: Dict[str, Any]) -> Optional[datetime]:
+    raw = str(node.get("date") or node.get("last_seen") or node.get("id") or node.get("label") or "")
+    for pattern in ("%Y-%m-%d", "%Y%m%d"):
+        try:
+            return datetime.strptime(raw[:10] if pattern == "%Y-%m-%d" else raw[:8], pattern)
+        except ValueError:
+            pass
+    match = re.search(r"(\d{4})[-/]?(\d{2})[-/]?(\d{2})", raw)
+    if not match:
+        return None
+    try:
+        return datetime(int(match.group(1)), int(match.group(2)), int(match.group(3)))
+    except ValueError:
+        return None
+
+
+def _walk_value_shift_text(value: Any, depth: int = 0) -> List[str]:
+    if value is None or depth > 4:
+        return []
+    if isinstance(value, (str, int, float)):
+        return [str(value)]
+    if isinstance(value, list):
+        parts: List[str] = []
+        for item in value[:12]:
+            parts.extend(_walk_value_shift_text(item, depth + 1))
+        return parts
+    if isinstance(value, dict):
+        parts = []
+        for item in list(value.values())[:16]:
+            parts.extend(_walk_value_shift_text(item, depth + 1))
+        return parts
+    return []
+
+
+def _parse_analysis_content(raw: Any) -> Any:
+    if isinstance(raw, (dict, list)):
+        return raw
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    cleaned = raw.strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r'^```(?:json)?\s*', '', cleaned)
+        cleaned = re.sub(r'```\s*$', '', cleaned).strip()
+    try:
+        parsed = json.loads(cleaned)
+        if isinstance(parsed, str):
+            parsed = json.loads(parsed)
+        return parsed
+    except Exception:
+        return None
+
+
+def _value_shift_entry_text(node: Dict[str, Any]) -> str:
+    parts = [
+        node.get("label", ""),
+        node.get("detail", ""),
+        node.get("current_state", ""),
+        " ".join(node.get("tags") or []),
+    ]
+    for history in node.get("update_history") or []:
+        if isinstance(history, dict):
+            parts.extend([history.get("content", ""), history.get("state", "")])
+
+    analysis = _parse_analysis_content(node.get("analysis_content"))
+    if isinstance(analysis, dict):
+        for key in ("insights", "emotion_flow", "gravity_map", "antigravity_actions", "blog_ideas"):
+            parts.extend(_walk_value_shift_text(analysis.get(key)))
+
+    return "。".join(str(part) for part in parts if part)[:6000]
+
+
+def _count_value_shift_keywords(text: str, keywords: List[str]) -> int:
+    source = str(text or "").lower()
+    score = 0
+    for keyword in keywords:
+        target = str(keyword).lower()
+        if target:
+            score += source.count(target)
+    return score
+
+
+def build_value_shift_topics(master_graph: Dict[str, Any], max_topics: int = 3) -> List[Dict[str, Any]]:
+    """日記履歴から、以前より前に出ている/落ち着いている価値テーマを保守的に抽出する。"""
+    entries = []
+    for node in master_graph.get("nodes", []):
+        if node.get("type") not in ("日記", "diary"):
+            continue
+        date_value = _parse_value_shift_date(node)
+        if not date_value:
+            continue
+        text = _value_shift_entry_text(node)
+        if not text.strip():
+            continue
+        entries.append({"date": date_value, "date_str": date_value.strftime("%Y-%m-%d"), "text": text})
+
+    entries.sort(key=lambda item: item["date"])
+    if len(entries) < 6:
+        return []
+
+    reference_date = entries[-1]["date"]
+    recent_days = 14
+    baseline_days = 60
+    recent_start = reference_date - timedelta(days=recent_days - 1)
+    baseline_start = recent_start - timedelta(days=baseline_days)
+
+    recent_entries = [item for item in entries if item["date"] >= recent_start]
+    baseline_entries = [item for item in entries if baseline_start <= item["date"] < recent_start]
+
+    if len(recent_entries) < 2 or len(baseline_entries) < 3:
+        recent_entries = entries[-5:]
+        baseline_entries = entries[-25:-5]
+        if len(recent_entries) < 2 or len(baseline_entries) < 3:
+            return []
+
+    topics = []
+    for definition in VALUE_SHIFT_DEFS:
+        keywords = definition["keywords"]
+        recent_scores = [
+            _count_value_shift_keywords(item["text"], keywords)
+            for item in recent_entries
+        ]
+        baseline_scores = [
+            _count_value_shift_keywords(item["text"], keywords)
+            for item in baseline_entries
+        ]
+        recent_score = sum(recent_scores)
+        baseline_score = sum(baseline_scores)
+        recent_rate = recent_score / max(1, len(recent_entries))
+        baseline_rate = baseline_score / max(1, len(baseline_entries))
+        delta = recent_rate - baseline_rate
+        magnitude = abs(delta)
+
+        if delta >= 0.45 and recent_score >= 2:
+            direction = "up"
+            delta_label = "以前より前に出ている"
+            evidence = f"直近{recent_days}日では「{definition['label']}」に関する手がかりが、比較期間より目立っています。ひとつの傾向として読むのがよさそうです。"
+            active_score = recent_score
+        elif delta <= -0.45 and baseline_score >= 2:
+            direction = "down"
+            delta_label = "以前より少し落ち着いている"
+            evidence = f"直近{recent_days}日では「{definition['label']}」に関する手がかりが、比較期間より少なめです。関心が消えたというより、いまは他テーマが前に出ている可能性があります。"
+            active_score = baseline_score
+        else:
+            continue
+
+        if magnitude >= 1.2 and active_score >= 4:
+            confidence = "高"
+        elif magnitude >= 0.7 and active_score >= 3:
+            confidence = "中"
+        else:
+            continue
+
+        recent_examples = []
+        seen_example_dates = set()
+        for entry, score in zip(recent_entries, recent_scores):
+            if score > 0 and entry["date_str"] not in seen_example_dates:
+                seen_example_dates.add(entry["date_str"])
+                recent_examples.append({
+                    "date": entry["date_str"],
+                    "summary": f"この日の記述で「{definition['label']}」に関する手がかりがありました。",
+                })
+            if len(recent_examples) >= 2:
+                break
+
+        if not recent_examples and direction == "down" and recent_entries:
+            recent_examples.append({
+                "date": f"{recent_entries[0]['date_str']}〜{recent_entries[-1]['date_str']}",
+                "summary": f"直近期間では「{definition['label']}」に関する具体的な手がかりは控えめでした。",
+            })
+
+        topics.append({
+            "category": definition["label"],
+            "direction": direction,
+            "delta_label": delta_label,
+            "evidence_summary": evidence,
+            "recent_examples": recent_examples,
+            "impact": definition["impact"],
+            "question": definition["question"],
+            "confidence": confidence,
+            "comparison_window": {
+                "recent_days": recent_days,
+                "baseline_days": baseline_days,
+                "recent_entries": len(recent_entries),
+                "baseline_entries": len(baseline_entries),
+            },
+            "metrics": {
+                "recent_score": round(recent_rate, 2),
+                "baseline_score": round(baseline_rate, 2),
+                "delta": round(delta, 2),
+            },
+        })
+
+    topics.sort(key=lambda item: abs(item.get("metrics", {}).get("delta", 0)), reverse=True)
+    return topics[:max_topics]
+
+
 _DEFAULT_SECTION_MODEL = "gemini-3.1-flash-lite-preview"
 
 def call_section_llm(section_name: str, prompt: str, expect_json: bool = True) -> Any:
@@ -606,8 +860,8 @@ def call_section_llm(section_name: str, prompt: str, expect_json: bool = True) -
 def analyze_updated_state(master_graph: Dict[str, Any], current_diary_node: Dict[str, Any], diary_text: str = "") -> str:
     """更新後のグラフ全体を分析し、Antigravityアドバイスを生成する。"""
 
-    # 1. 進行中の目標
-    active_goals = [n for n in master_graph.get("nodes", []) if n.get("type") == "目標" and n.get("status") in ["進行中", "Active"]]
+    # 1. 課題
+    challenges = [n for n in master_graph.get("nodes", []) if n.get("type") == "課題" and n.get("status") in ["未解決", "改善中"]]
 
     # 2. 知見
     recent_insights = sorted(
@@ -615,28 +869,22 @@ def analyze_updated_state(master_graph: Dict[str, Any], current_diary_node: Dict
         key=lambda x: x.get("last_seen", ""), reverse=True
     )[:10]
 
-    # 3. 予定
-    scheduled_events = [n for n in master_graph.get("nodes", []) if n.get("type") == "出来事" and n.get("status") in ["予定", "Scheduled"]]
-
-    # 4. 未完了タスク
+    # 3. 未完了タスク
     pending_tasks = [n for n in master_graph.get("nodes", []) if n.get("type") == "タスク" and n.get("status") not in ["完了", "Completed"]]
 
-    # 5. 制約（重力）
-    constraints = [n for n in master_graph.get("nodes", []) if n.get("type") == "制約"]
-
-    # 6. 感情
+    # 4. 感情
     emotions = [n for n in master_graph.get("nodes", []) if n.get("type") == "感情"]
 
-    # 7. 最近の日記
+    # 5. 最近の日記
     all_diary_nodes = sorted(
         [n for n in master_graph.get("nodes", []) if n.get("type") == "日記"],
         key=lambda x: x.get("date", ""), reverse=True
     )[:5]
 
-    # 8. タスクと制約の接続情報
+    # 6. タスクと制約の接続情報
     edges = master_graph.get("edges", [])
     blocking_edges = [e for e in edges if e.get("type") == "阻害する"]
-    motivating_edges = [e for e in edges if e.get("type") == "原動力になる"]
+    motivating_edges = [e for e in edges if e.get("type") == "原動力になる" or e.get("type") == "促進する"]
 
     # 9. 前回の分析結果からスケジュールとアクション、買い物リストを引き継ぐ
     prev_schedule = []
@@ -667,33 +915,27 @@ def analyze_updated_state(master_graph: Dict[str, Any], current_diary_node: Dict
     # コンテキスト構築
     context_summary = "### 現在の状況\n"
 
-    if active_goals:
-        context_summary += "**進行中の目標:**\n" + "\n".join([f"- {n.get('label')}: {n.get('detail')}" for n in active_goals]) + "\n"
+    if challenges:
+        context_summary += "**現在の課題:**\n" + "\n".join([f"- {n.get('label')}: {n.get('current_state', n.get('detail', ''))}" for n in challenges]) + "\n"
 
     if pending_tasks:
         context_summary += "\n**未完了タスク:**\n"
         for t in pending_tasks:
-            # このタスクに対する制約を収集
-            task_constraints = []
+            # このタスクに対する阻害要因を収集
+            task_blockers = []
             for be in blocking_edges:
                 if be.get("target") == t.get("id"):
-                    constraint_node = next((n for n in constraints if n["id"] == be.get("source")), None)
-                    if constraint_node:
-                        task_constraints.append(constraint_node.get("label"))
-            constraint_str = f" [重力: {', '.join(task_constraints)}]" if task_constraints else ""
-            context_summary += f"- {t.get('label')}{constraint_str}\n"
-
-    if constraints:
-        context_summary += "\n**制約（重力）一覧:**\n" + "\n".join([f"- {n.get('label')} ({n.get('constraint_type', '不明')}): {n.get('detail')}" for n in constraints]) + "\n"
+                    blocker_node = next((n for n in master_graph.get("nodes", []) if n["id"] == be.get("source")), None)
+                    if blocker_node:
+                        task_blockers.append(blocker_node.get("label"))
+            blocker_str = f" [阻害要因: {', '.join(task_blockers)}]" if task_blockers else ""
+            context_summary += f"- {t.get('label')}{blocker_str}\n"
 
     if emotions:
         context_summary += "\n**感情:**\n" + "\n".join([f"- {n.get('label')} (sentiment: {n.get('sentiment', 0)})" for n in emotions]) + "\n"
 
     if recent_insights:
         context_summary += "\n**最近の知見:**\n" + "\n".join([f"- {n.get('label')}" for n in recent_insights]) + "\n"
-
-    if scheduled_events:
-        context_summary += "\n**今後の予定:**\n" + "\n".join([f"- {n.get('date')} {n.get('label')}: {n.get('detail', '')}" for n in scheduled_events]) + "\n"
 
     if prev_schedule:
         context_summary += "\n**前回出力したスケジュール（時間情報を引き継いでください）:**\n"
@@ -881,7 +1123,7 @@ JSON配列のみ出力:
 
     # ── knowbe サブセクション別LLM呼び出し ──────────────────────────────
     knowbe_graph_ctx = build_graph_context(master_graph, category_filter="knowbe")
-    knowbe_constraints_prompt = f"""あなたはKnowbe業務の分析者です。今日の日記からKnowbeの業務に関する「重力（制約・障害）」を3件以内で抽出してください。
+    knowbe_constraints_prompt = f"""あなたはKnowbe業務の分析者です。今日の日記からKnowbeの業務に関する「問題・課題」を3件以内で抽出してください。
 
 {knowbe_graph_ctx}
 
@@ -890,7 +1132,7 @@ JSON配列のみ出力:
 
 Knowbeに関する記述がなければ空配列を返してください。
 JSON配列のみ出力:
-[{{"label": "制約名", "detail": "詳細", "constraint_type": "組織/感情/環境/時間"}}]
+[{{"label": "課題名", "detail": "詳細", "constraint_type": "組織/感情/環境/時間"}}]
 """
     knowbe_tasks_prompt = f"""今日の日記とKnowbeのナレッジグラフから、Knowbe業務の「進行中・未完了タスク」を抽出してください。
 
@@ -920,7 +1162,7 @@ JSON配列のみ出力:
 
     # ── saiteki サブセクション別LLM呼び出し ─────────────────────────────
     saiteki_graph_ctx = build_graph_context(master_graph, category_filter="saiteki")
-    saiteki_constraints_prompt = f"""あなたはSaiteki業務の分析者です。今日の日記からSaitekiの業務に関する「重力（制約・障害）」を3件以内で抽出してください。
+    saiteki_constraints_prompt = f"""あなたはSaiteki業務の分析者です。今日の日記からSaitekiの業務に関する「問題・課題」を3件以内で抽出してください。
 
 {saiteki_graph_ctx}
 
@@ -929,7 +1171,7 @@ JSON配列のみ出力:
 
 Saitekiに関する記述がなければ空配列を返してください。
 JSON配列のみ出力:
-[{{"label": "制約名", "detail": "詳細", "constraint_type": "組織/感情/環境/時間"}}]
+[{{"label": "課題名", "detail": "詳細", "constraint_type": "組織/感情/環境/時間"}}]
 """
     saiteki_tasks_prompt = f"""今日の日記とSaitekiのナレッジグラフから、Saiteki業務の「進行中・未完了タスク」を抽出してください。
 
@@ -982,8 +1224,10 @@ JSON配列のみ出力:
             "insights": new_saiteki_insights if isinstance(new_saiteki_insights, list) else [],
         }
 
+        base_obj["value_shift_topics"] = build_value_shift_topics(master_graph)
+
         cleaned = json.dumps(base_obj, ensure_ascii=False)
-        print("   ✅ family/knowbe/saiteki のセクション別LLM結果を統合しました")
+        print("   ✅ family/knowbe/saiteki/value_shift_topics の結果を統合しました")
     except Exception as e:
         print(f"   ⚠️ セクション統合に失敗（元の結果を維持）: {e}")
 

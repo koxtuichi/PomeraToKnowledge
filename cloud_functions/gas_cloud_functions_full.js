@@ -9,6 +9,9 @@
  *   - process-blog:    ブログ草案 → 記事生成 → はてな投稿
  *   - process-story:   小説テーマ → フィクション生成 → はてな投稿
  *   - process-finance: 家計テキスト → 分析レポート生成
+ *   - process-eranda:  えらんだもの → 紹介記事生成 → はてな投稿
+ *   - process-secblog: セキュリティメモ → 対話形式記事生成 → はてな投稿
+ *   - neo4j-keepalive: Neo4j Aura Free の休止防止
  * 
  * ■ 重複防止策（3層防御）
  *   1. LockService: 同時実行を排他制御
@@ -35,7 +38,10 @@ var CLOUD_FUNCTIONS = {
     BLOG: CLOUD_FUNCTIONS_BASE + '/process-blog',
     STORY: CLOUD_FUNCTIONS_BASE + '/process-story',
     FINANCE: CLOUD_FUNCTIONS_BASE + '/process-finance',
-    SNS_APPROVAL: CLOUD_FUNCTIONS_BASE + '/process-sns-approval'
+    ERANDA: CLOUD_FUNCTIONS_BASE + '/process-eranda',
+    SECBLOG: CLOUD_FUNCTIONS_BASE + '/process-secblog',
+    CCDBLOG: CLOUD_FUNCTIONS_BASE + '/process-ccdblog',
+    NEO4J_KEEPALIVE: CLOUD_FUNCTIONS_BASE + '/neo4j-keepalive'
 };
 
 var BLOG_CONFIG = {
@@ -46,12 +52,24 @@ var STORY_CONFIG = {
     GMAIL_QUERY: 'subject:STORY is:unread newer_than:1h -subject:POMERA -subject:BLOG'
 };
 
+var DIARY_CONFIG = {
+    GMAIL_QUERY: 'subject:[DIARY] is:unread newer_than:1h'
+};
+
 var FINCTX_CONFIG = {
     GMAIL_QUERY: 'subject:FINCTX is:unread newer_than:24h'
 };
 
-var SNS_CONFIG = {
-    GMAIL_QUERY: 'subject:"Re: [SNS承認]" is:unread newer_than:24h'
+var ERANDA_CONFIG = {
+    GMAIL_QUERY: 'subject:[ERANDA] is:unread newer_than:1h'
+};
+
+var SECBLOG_CONFIG = {
+    GMAIL_QUERY: 'subject:[SECBLOG] is:unread newer_than:1h'
+};
+
+var CCDBLOG_CONFIG = {
+    GMAIL_QUERY: 'subject:[CCDBLOG] is:unread newer_than:1h'
 };
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -193,10 +211,59 @@ function checkPomeraMail() {
             markAsProcessed(msgId, 'POMERA');
             console.log('✅ Cloud Functions で日記処理完了');
 
-            // SNS投稿が生成された場合、承認メールを送信
-            if (result.sns_generated_posts && result.sns_generated_posts.length > 0) {
-                sendSnsApprovalEmail(result.sns_generated_posts);
-            }
+        } else {
+            threads.forEach(function (t) { t.markUnread(); });
+            console.error('⚠️ Cloud Functions 失敗のため未読に戻しました');
+        }
+
+    } finally {
+        lock.releaseLock();
+    }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// [DIARY] 夫婦日記メール検知
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function checkDiaryMail() {
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(3000)) {
+        console.log('⏳ 他のDIARYトリガーが処理中。スキップします');
+        return;
+    }
+
+    try {
+        var threads = GmailApp.search(DIARY_CONFIG.GMAIL_QUERY);
+        if (threads.length === 0) return;
+
+        console.log('📔 ' + threads.length + ' 件の[DIARY]メールを検出');
+
+        var msg = threads[0].getMessages()[threads[0].getMessageCount() - 1];
+        var msgId = msg.getId();
+
+        if (isAlreadyProcessed(msgId, 'DIARY')) {
+            threads.forEach(function (t) { t.markRead(); });
+            return;
+        }
+
+        threads.forEach(function (t) { t.markRead(); });
+
+        var subject = threads[0].getFirstMessageSubject();
+        var body = getPlainBody(msg);
+
+        if (!body || body.length === 0) {
+            console.error('⚠️ メール本文が空です');
+            return;
+        }
+
+        var result = callCloudFunction(CLOUD_FUNCTIONS.DIARY, {
+            subject: subject,
+            body: body
+        });
+
+        if (result) {
+            markAsProcessed(msgId, 'DIARY');
+            console.log('✅ Cloud Functions で日記処理完了');
         } else {
             threads.forEach(function (t) { t.markUnread(); });
             console.error('⚠️ Cloud Functions 失敗のため未読に戻しました');
@@ -349,6 +416,147 @@ function checkFinCtxMail() {
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// [ERANDA] えらんだもの メール検知
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function checkErandaMail() {
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(3000)) {
+        console.log('⏳ 他のERANDAトリガーが処理中。スキップします');
+        return;
+    }
+
+    try {
+        var threads = GmailApp.search(ERANDA_CONFIG.GMAIL_QUERY);
+        if (threads.length === 0) return;
+
+        console.log('🛍️ ' + threads.length + ' 件の[ERANDA]メールを検出');
+
+        var msg = threads[0].getMessages()[threads[0].getMessageCount() - 1];
+        var msgId = msg.getId();
+        var subject = threads[0].getFirstMessageSubject();
+        var body = getPlainBody(msg);
+
+        if (isAlreadyProcessed(msgId, 'ERANDA')) {
+            threads.forEach(function (t) { t.markRead(); });
+            return;
+        }
+
+        threads.forEach(function (t) { t.markRead(); });
+
+        var success = callCloudFunction(CLOUD_FUNCTIONS.ERANDA, {
+            subject: subject,
+            body: body
+        });
+
+        if (success) {
+            markAsProcessed(msgId, 'ERANDA');
+            console.log('✅ Cloud Functions でえらんだもの処理完了');
+        } else {
+            threads.forEach(function (t) { t.markUnread(); });
+            console.error('⚠️ Cloud Functions 失敗のため未読に戻しました');
+        }
+
+    } finally {
+        lock.releaseLock();
+    }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// [SECBLOG] セキュリティブログ メール検知
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function checkSecblogMail() {
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(3000)) {
+        console.log('⏳ 他のSECBLOGトリガーが処理中。スキップします');
+        return;
+    }
+
+    try {
+        var threads = GmailApp.search(SECBLOG_CONFIG.GMAIL_QUERY);
+        if (threads.length === 0) return;
+
+        console.log('🔒 ' + threads.length + ' 件の[SECBLOG]メールを検出');
+
+        var msg = threads[0].getMessages()[threads[0].getMessageCount() - 1];
+        var msgId = msg.getId();
+        var subject = threads[0].getFirstMessageSubject();
+        var body = getPlainBody(msg);
+
+        if (isAlreadyProcessed(msgId, 'SECBLOG')) {
+            threads.forEach(function (t) { t.markRead(); });
+            return;
+        }
+
+        threads.forEach(function (t) { t.markRead(); });
+
+        var success = callCloudFunction(CLOUD_FUNCTIONS.SECBLOG, {
+            subject: subject,
+            body: body
+        });
+
+        if (success) {
+            markAsProcessed(msgId, 'SECBLOG');
+            console.log('✅ Cloud Functions でセキュリティブログ処理完了');
+        } else {
+            threads.forEach(function (t) { t.markUnread(); });
+            console.error('⚠️ Cloud Functions 失敗のため未読に戻しました');
+        }
+
+    } finally {
+        lock.releaseLock();
+    }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// [CCDBLOG] CD・音楽・コンテンツ メール検知
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function checkCcdblogMail() {
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(3000)) {
+        console.log('⏳ 他のCCDBLOGトリガーが処理中。スキップします');
+        return;
+    }
+
+    try {
+        var threads = GmailApp.search(CCDBLOG_CONFIG.GMAIL_QUERY);
+        if (threads.length === 0) return;
+
+        console.log('🎵 ' + threads.length + ' 件の[CCDBLOG]メールを検出');
+
+        var msg = threads[0].getMessages()[threads[0].getMessageCount() - 1];
+        var msgId = msg.getId();
+        var subject = threads[0].getFirstMessageSubject();
+        var body = getPlainBody(msg);
+
+        if (isAlreadyProcessed(msgId, 'CCDBLOG')) {
+            threads.forEach(function (t) { t.markRead(); });
+            return;
+        }
+
+        threads.forEach(function (t) { t.markRead(); });
+
+        var success = callCloudFunction(CLOUD_FUNCTIONS.CCDBLOG, {
+            subject: subject,
+            body: body
+        });
+
+        if (success) {
+            markAsProcessed(msgId, 'CCDBLOG');
+            console.log('✅ Cloud Functions でCCDBLOG処理完了');
+        } else {
+            threads.forEach(function (t) { t.markUnread(); });
+            console.error('⚠️ Cloud Functions 失敗のため未読に戻しました');
+        }
+
+    } finally {
+        lock.releaseLock();
+    }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // テスト用
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -376,6 +584,30 @@ function testStoryTrigger() {
     console.log(result ? '✅ 小説テスト成功！' : '❌ 小説テスト失敗');
 }
 
+function testErandaTrigger() {
+    var result = callCloudFunction(CLOUD_FUNCTIONS.ERANDA, {
+        subject: '[ERANDA] テスト送信',
+        body: 'えらんだもの: 最近買ってよかったもの。コーヒーミルを新調した。以前は安いもので済ませていたが、やっぱり豆を挽きたての香りが違う。'
+    });
+    console.log(result ? '✅ ERANDAテスト成功！' : '❌ ERANDAテスト失敗');
+}
+
+function testSecblogTrigger() {
+    var result = callCloudFunction(CLOUD_FUNCTIONS.SECBLOG, {
+        subject: '[SECBLOG] テスト送信',
+        body: 'XSSについて考えた。クロスサイトスクリプティングは、Webサイトに悪意のあるスクリプトを埋め込む攻撃手法だと思う。入力値をそのままHTMLに出力するのが危険なのはわかるけど、どうやって防ぐのかまだよく理解できていない。'
+    });
+    console.log(result ? '✅ SECBLOGテスト成功！' : '❌ SECBLOGテスト失敗');
+}
+
+function testCcdblogTrigger() {
+    var result = callCloudFunction(CLOUD_FUNCTIONS.CCDBLOG, {
+        subject: '[CCDBLOG] テスト送信',
+        body: '恋しくて買ったCDが届いた。中学のころから好きだったバンドのアルバムで、和革のリマスター盤だ。若い頃に聴いていたときとは適当に適当に聴き流していたので、ちゃんと向き合って聴くのは初めてかもしれない。'
+    });
+    console.log(result ? '✅ CCDBLOGテスト成功！' : '❌ CCDBLOGテスト失敗');
+}
+
 function testFinanceTrigger() {
     var result = callCloudFunction(CLOUD_FUNCTIONS.FINANCE, {
         subject: '[TEST] FINCTXテスト送信',
@@ -390,7 +622,7 @@ function testFinanceTrigger() {
 
 function showProcessedIds() {
     var props = PropertiesService.getScriptProperties();
-    var categories = ['POMERA', 'BLOG', 'STORY', 'FINCTX'];
+    var categories = ['POMERA', 'DIARY', 'BLOG', 'STORY', 'FINCTX', 'ERANDA', 'SECBLOG', 'CCDBLOG'];
 
     categories.forEach(function (cat) {
         var raw = props.getProperty('PROCESSED_' + cat) || '[]';
@@ -400,7 +632,7 @@ function showProcessedIds() {
 
 function resetProcessedIds() {
     var props = PropertiesService.getScriptProperties();
-    var categories = ['POMERA', 'BLOG', 'STORY', 'FINCTX', 'SNS_APPROVAL'];
+    var categories = ['POMERA', 'DIARY', 'BLOG', 'STORY', 'FINCTX', 'ERANDA', 'SECBLOG', 'CCDBLOG'];
 
     categories.forEach(function (cat) {
         props.deleteProperty('PROCESSED_' + cat);
@@ -409,93 +641,61 @@ function resetProcessedIds() {
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SNS 承認メール送信
+// Neo4j AuraDB Free キープアライブ
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
- * SNS投稿の承認メールを自分に送信する。
- * Geminiが生成した投稿文を確認して、返信するだけで承認される。
+ * Neo4j AuraDB Free は数日アクセスがないと休止するため、
+ * 既存の neo4j-keepalive Cloud Function 経由で軽いクエリを実行する。
+ *
+ * GAS 側に Neo4j の接続情報を置かず、Secret/環境変数は Cloud Functions 側に寄せる。
+ * 時間主導トリガーで1日1回実行する想定。
  */
-function sendSnsApprovalEmail(snsPosts) {
-    var bodyLines = ['以下のSNS投稿がGeminiによって生成されました。', ''];
-    bodyLines.push('▼ このメールに返信するだけで全ての投稿が承認されます。');
-    bodyLines.push('▼ 最適な時間帯に自動的にThreadsに投稿されます。');
-    bodyLines.push('');
-    bodyLines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━');
+function keepAliveNeo4j() {
+    var props = PropertiesService.getScriptProperties();
+    var keepAliveUrl = props.getProperty('NEO4J_KEEPALIVE_URL') || CLOUD_FUNCTIONS.NEO4J_KEEPALIVE;
+    var options = {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify({
+            source: 'gas-keepalive',
+            requestedAt: new Date().toISOString()
+        }),
+        muteHttpExceptions: true
+    };
 
-    for (var i = 0; i < snsPosts.length; i++) {
-        var post = snsPosts[i];
-        bodyLines.push('');
-        bodyLines.push('【投稿 ' + (i + 1) + '】ID: ' + post.id);
-        bodyLines.push('');
-        bodyLines.push('元のテキスト:');
-        bodyLines.push(post.original);
-        bodyLines.push('');
-        bodyLines.push('生成された投稿文:');
-        bodyLines.push('─────────────────');
-        bodyLines.push(post.generated);
-        bodyLines.push('─────────────────');
-        bodyLines.push('');
+    try {
+        var response = UrlFetchApp.fetch(keepAliveUrl, options);
+        var code = response.getResponseCode();
+        if (code === 200) {
+            console.log('✅ Neo4j キープアライブ成功 (' + new Date().toISOString() + ')');
+        } else {
+            console.error('⚠️ Neo4j キープアライブ失敗: ' + code + ' - ' + response.getContentText().substring(0, 200));
+        }
+    } catch (e) {
+        console.error('❌ Neo4j キープアライブ エラー: ' + e.message);
     }
-
-    bodyLines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    bodyLines.push('');
-    bodyLines.push('承認する場合: このメールに返信してください');
-
-    var myEmail = Session.getActiveUser().getEmail();
-    GmailApp.sendEmail(myEmail, '[SNS承認] Threads投稿の確認', bodyLines.join('\n'));
-    console.log('📧 SNS承認メールを送信しました');
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SNS 承認メール検知
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function testKeepAliveNeo4j() {
+    keepAliveNeo4j();
+}
 
-/**
- * SNS承認メールの返信を検知し、Cloud Functionで承認処理を実行する。
- * トリガー: 1分ごと
- */
-function checkSnsApprovalMail() {
-    var lock = LockService.getScriptLock();
-    if (!lock.tryLock(3000)) {
-        console.log('⏳ 他のSNS承認トリガーが処理中。スキップします');
+function installNeo4jKeepAliveTrigger() {
+    var existing = ScriptApp.getProjectTriggers().filter(function(trigger) {
+        return trigger.getHandlerFunction() === 'keepAliveNeo4j';
+    });
+
+    if (existing.length > 0) {
+        console.log('ℹ️ keepAliveNeo4j の時間主導トリガーは既に存在します');
         return;
     }
 
-    try {
-        var threads = GmailApp.search(SNS_CONFIG.GMAIL_QUERY);
-        if (threads.length === 0) return;
+    ScriptApp.newTrigger('keepAliveNeo4j')
+        .timeBased()
+        .everyDays(1)
+        .atHour(9)
+        .create();
 
-        console.log('📱 ' + threads.length + ' 件のSNS承認メールを検出');
-
-        for (var t = 0; t < threads.length; t++) {
-            var thread = threads[t];
-            var messages = thread.getMessages();
-            var latestMsg = messages[messages.length - 1];
-            var msgId = latestMsg.getId();
-
-            if (isAlreadyProcessed(msgId, 'SNS_APPROVAL')) {
-                thread.markRead();
-                continue;
-            }
-
-            thread.markRead();
-
-            // Cloud Functionで全pending投稿を承認
-            var result = callCloudFunction(CLOUD_FUNCTIONS.SNS_APPROVAL, {
-                approve_all: true
-            });
-
-            if (result) {
-                markAsProcessed(msgId, 'SNS_APPROVAL');
-                console.log('✅ SNS投稿 ' + result.approved_count + ' 件を承認しました');
-            } else {
-                thread.markUnread();
-                console.error('⚠️ SNS承認処理に失敗しました');
-            }
-        }
-
-    } finally {
-        lock.releaseLock();
-    }
+    console.log('✅ keepAliveNeo4j の1日1回トリガーを作成しました');
 }

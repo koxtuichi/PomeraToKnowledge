@@ -1,0 +1,12 @@
+{
+  "title": "「XSSってどういう攻撃？」投稿フォームが狙われる理由を専門家に聞いてみた",
+  "description": "「XSS（クロスサイトスクリプティング）」とはどのような攻撃なのか？セッション情報が悪用される仕組みと、AI時代におけるセキュリティの重要性を専門家との対話形式で分かりやすく解説します。",
+  "categories": [
+    "セキュリティ",
+    "学習記録"
+  ],
+  "estimated_read_time": "5分",
+  "source_file": "/tmp/secblog_test.txt",
+  "generated_at": "2026-03-22T01:00:19.261658",
+  "type": "secblog_article"
+}

@@ -1,0 +1,38 @@
+- generic [active] [ref=e1]:
+  - generic:
+    - generic:
+      - heading "日記の混交林" [level=1]
+      - paragraph: 仕事、家族、創作、身体感覚がまだ一つに固まりきらず、複数の植生がまだらに共存する森。
+      - generic:
+        - generic:
+          - generic: "79"
+          - generic: 光
+        - generic:
+          - generic: "79"
+          - generic: 水分
+        - generic:
+          - generic: "75"
+          - generic: 熱量
+        - generic:
+          - generic: "78"
+          - generic: 重力
+        - generic:
+          - generic: "70"
+          - generic: 肥沃度
+        - generic:
+          - generic: "100"
+          - generic: 多様性
+    - generic:
+      - generic:
+        - generic: プライベート
+        - generic: 炉辺の照葉森
+      - generic:
+        - generic: Knowbe
+        - generic: 結晶の高地
+      - generic:
+        - generic: Saiteki
+        - generic: 結晶の高地
+      - generic:
+        - generic: 共有
+        - generic: 熾火の草原
+  - generic: 2026-03-02 - 2026-03-11 / 1008 patches / 80 landmarks

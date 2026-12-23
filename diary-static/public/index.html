@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>journal</title>
+  <meta name="description" content="ふたりの交換日記" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="firebase-config.js"></script>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="site-title" href="/">journal</a>
+  </header>
+
+  <main class="main">
+    <div class="page-divider">diary</div>
+    <div id="diary-list">
+      <div class="loading">
+        <div class="spinner"></div>
+        <span>読み込み中</span>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { loadDiaries, authorBadgeHtml, formatDate } from "./app.js";
+
+    (async () => {
+      const listEl = document.getElementById("diary-list");
+
+      try {
+        const diaries = await loadDiaries(120);
+
+        if (diaries.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <span class="icon">◇</span>
+              <p>まだ日記がありません</p>
+            </div>`;
+          return;
+        }
+
+        // 日付でグルーピング（Map: date → entries[]）
+        const grouped = new Map();
+        for (const diary of diaries) {
+          const key = diary.date || "unknown";
+          if (!grouped.has(key)) grouped.set(key, []);
+          grouped.get(key).push(diary);
+        }
+
+        // 各日付内を updatedAt 降順（新しい順）でソート
+        for (const entries of grouped.values()) {
+          entries.sort((a, b) => {
+            const ta = a.updatedAt?.toMillis?.() ?? 0;
+            const tb = b.updatedAt?.toMillis?.() ?? 0;
+            return tb - ta;
+          });
+        }
+
+        listEl.innerHTML = Array.from(grouped.entries()).map(([date, entries]) => {
+          const entriesHtml = entries.map(diary => {
+            const imagesHtml = (diary.imageUrls && diary.imageUrls.length > 0)
+              ? `<div class="diary-images">${diary.imageUrls.map(url =>
+                `<img src="${escapeHtml(url)}" alt="添付画像" loading="lazy" />`
+              ).join("")}</div>`
+              : "";
+            const bodyHtml = diary.body
+              ? `<div class="diary-card-body-full">${escapeHtml(diary.body)}</div>` : "";
+            const titleHtml = (diary.title && diary.title !== date)
+              ? `<span class="diary-entry-title">${escapeHtml(diary.title)}</span>` : "";
+
+            return `
+            <div class="diary-entry">
+              <div class="diary-entry-header">
+                ${authorBadgeHtml(diary.author, diary.authorLabel)}
+                ${titleHtml}
+              </div>
+              ${bodyHtml}
+              ${imagesHtml}
+            </div>`;
+          }).join("");
+
+          return `
+          <div class="diary-card">
+            <div class="diary-day-header">
+              <span class="diary-day-date">${formatDate(date)}</span>
+            </div>
+            ${entriesHtml}
+          </div>`;
+        }).join("");
+
+      } catch (err) {
+        listEl.innerHTML = `
+          <div class="error-msg">
+            <p>読み込みに失敗しました</p>
+            <small>${escapeHtml(err.message)}</small>
+          </div>`;
+        console.error(err);
+      }
+    })();
+
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+
+</html>

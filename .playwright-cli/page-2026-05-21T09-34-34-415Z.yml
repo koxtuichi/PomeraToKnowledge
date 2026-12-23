@@ -1,0 +1,112 @@
+- generic [ref=e2]:
+  - complementary [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]: 🚀
+      - generic [ref=e6]: Antigravity
+    - navigation [ref=e7]:
+      - list [ref=e8]:
+        - listitem [ref=e9]:
+          - generic [ref=e10] [cursor=pointer]:
+            - generic [ref=e11]: 🏠
+            - text: ダッシュボード
+        - listitem [ref=e12]:
+          - generic [ref=e13] [cursor=pointer]:
+            - generic [ref=e14]: 🎯
+            - text: 目標と経緯
+        - listitem [ref=e15]:
+          - generic [ref=e16]: 仕事
+        - listitem [ref=e17]:
+          - generic [ref=e18] [cursor=pointer]:
+            - generic [ref=e19]: 💼
+            - text: Knowbe
+        - listitem [ref=e20]:
+          - generic [ref=e21] [cursor=pointer]:
+            - generic [ref=e22]: 🤖
+            - text: Saiteki
+        - listitem [ref=e23]:
+          - generic [ref=e24] [cursor=pointer]:
+            - generic [ref=e25]: 💬
+            - text: チャット
+        - listitem [ref=e26]:
+          - generic [ref=e27] [cursor=pointer]:
+            - generic [ref=e28]: 🔄
+            - text: データ更新
+        - listitem [ref=e29]:
+          - generic [ref=e30]: 世界
+        - listitem [ref=e31]:
+          - generic [ref=e32] [cursor=pointer]:
+            - generic [ref=e33]: ⚔️
+            - text: 異世界の自分
+    - generic [ref=e35]: "最終更新: 2026/5/21 17:48"
+  - main [ref=e36]:
+    - generic [ref=e37]:
+      - generic [ref=e38]:
+        - heading "こんばんは、杉本さん" [level=1] [ref=e39]
+        - paragraph [ref=e40]: 2026年5月21日（木）
+      - generic [ref=e41]:
+        - generic [ref=e42]: 📅 確定予定
+        - generic [ref=e44]: 確定予定なし — のんびりモードです ☕
+      - generic [ref=e45]:
+        - text: 🚀
+        - generic [ref=e46]: Antigravity Advisor
+        - paragraph [ref=e48]: YouTube登録者増加と、能動的なアクションによる自信の回復、素晴らしい流れですね！「まず10分撮る」という制約が創作の浮力になっているように、仕事の重力も小さな仕組みで軽減できます。NotebookLMという強力な翼を手に入れた今、知的生産の重力はさらに軽くなるはずです。この調子で、溜まっている「見えない重力」を一つずつ可視化していきましょう。
+      - generic [ref=e49]:
+        - generic [ref=e50]:
+          - generic [ref=e51]:
+            - generic [ref=e52]: 🧭
+            - generic [ref=e53]: いま引っかかっていること
+            - generic [ref=e54]: 3件
+          - generic [ref=e55]:
+            - generic [ref=e56]:
+              - generic [ref=e57]: Saiteki AI研究資料作成と展開
+              - generic [ref=e58]: 技術的な突破口（NotebookLM）が見つかったことで、アイディア停滞の重力が大幅に軽減され始めています。
+              - generic [ref=e59]:
+                - generic [ref=e60]: "詰まり: アイディアの停滞 / 稼働時間の不足"
+                - generic [ref=e61]: "追い風: NotebookLMの活用成功 / AIへのロマン"
+            - generic [ref=e62]:
+              - generic [ref=e63]: 確定申告の推進
+              - generic [ref=e64]: 具体的な金額が見えないことが「霧のような重力」となり、将来の不安を増幅させています。
+              - generic [ref=e65]:
+                - generic [ref=e66]: "詰まり: 必要事項の不明確さ / 納税額への不安"
+                - generic [ref=e67]: "追い風: 10-20万の貯金目標"
+            - generic [ref=e68]:
+              - generic [ref=e69]: Knowbeでの自信回復と業務遂行
+              - generic [ref=e70]: 「能動性が自信を生む」という成功体験が、否定される恐怖（重力）を打ち消す強力なエネルギーになっています。
+              - generic [ref=e71]:
+                - generic [ref=e72]: "詰まり: 提案に伴う精神的負荷 / 心理的安全性の欠如"
+                - generic [ref=e73]: "追い風: 能動的行動による自信"
+        - generic [ref=e74]:
+          - generic [ref=e75]:
+            - generic [ref=e76]: ✅
+            - generic [ref=e77]: 次に試す一歩
+            - generic [ref=e78]: 3件
+          - generic [ref=e79]:
+            - generic [ref=e80]:
+              - generic [ref=e81]: 蒸しタオルやストレッチで首の凝りをほぐし、ポメラに向かう際のクッション配置を調整して身体的負荷を下げる。
+              - generic [ref=e82]:
+                - generic [ref=e83]: 5分
+                - generic [ref=e84]: 寝違えによる首の痛み
+                - generic [ref=e85]: 物理的な痛みという「重力」を軽減し、思考と執筆のパフォーマンスを回復させます。
+            - generic [ref=e86]:
+              - generic [ref=e87]: 今日発見したNotebookLM生成のGitHub解説動画を、社内のSlack（分報など）に共有し、メンバーの反応を確認する。
+              - generic [ref=e88]:
+                - generic [ref=e89]: 30分
+                - generic [ref=e90]: ナレッジ集約フローの社内展開
+                - generic [ref=e91]: 動画という具体的な成果物を見せることで、ナレッジ展開へのハードルを一気に下げ、周知を加速させます。
+            - generic [ref=e92]:
+              - generic [ref=e93]: 希望給与額に対する「社会保険料」をネットのシミュレーターで算出し、手取り額をポメラの「希望条件メモ」に追記する。
+              - generic [ref=e94]:
+                - generic [ref=e95]: 30分
+                - generic [ref=e96]: 希望給与条件の整理と提示
+                - generic [ref=e97]: 不明確な支出への不安を具体的な数字に変えることで、交渉への心理的ブレーキを排除します。
+        - generic [ref=e98]:
+          - generic [ref=e99]:
+            - generic [ref=e100]: 💡
+            - generic [ref=e101]: 知見
+          - generic [ref=e102]:
+            - generic [ref=e103]:
+              - generic [ref=e104]: 🔍 「まず10分動画を撮る」という低いハードル設定が、結果的にYouTube登録者増という成果を生んでいる。
+              - generic [ref=e105]: 完璧主義を排除し、プロセスを小分けにすることがあなたの最強のアンチグラビティ戦術である。
+            - generic [ref=e106]:
+              - generic [ref=e107]: 🔍 江頭さんへの能動的な提案が自信に直結した。
+              - generic [ref=e108]: 「反応を待つ（受動）」のは重力がかかるが、「自ら動く（能動）」のは自ら推進力を生むため、精神的負担が逆に軽くなる。

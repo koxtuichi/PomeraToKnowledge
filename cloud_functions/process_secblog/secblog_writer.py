@@ -9,9 +9,13 @@ import re
 import json
 from typing import Dict, Any, Tuple
 
-import requests
+import google.generativeai as genai
 
 API_KEY = os.environ.get("GOOGLE_API_KEY", "")
+if API_KEY:
+    genai.configure(api_key=API_KEY)
+
+GEMINI_MODEL = "gemini-3-flash-preview"
 
 SECBLOG_SYSTEM_PROMPT = """
 あなたはセキュリティ分野の専門家であり、教育者です。
@@ -68,8 +72,29 @@ XSSの場合は「反射型 / 蓄積型 / DOM型」。SQLiやCSRFなど別の脅
 XSSなら: HTMLエスケープ、CSPヘッダー、HttpOnly属性、Secure属性、X-Content-Type-Options、ライブラリの最新化、定期スキャン など。
 トピックに応じた内容に変更すること。
 
+## Part 3: CTO視点メモ
+技術メモの後ろに、以下のセクションを「---」で区切った上で「## CTO視点メモ」として必ず追加する。
+
+CTO視点メモには以下の3つを必ず含めること:
+
+[1] 「### アーキテクチャ判断」
+この脅威に対して、システム設計のどの層でどう対策を入れるべきかを説明する。
+複数の選択肢がある場合はトレードオフ（コスト・拡張性・運用負荷）を簡潔に示す。
+「フロントエンド側で対処するか、バックエンドで対処するか」「WAFに任せるか、コードで対処するか」のような判断軸を示すこと。
+
+[2] 「### 非技術者への伝え方」
+この脅威を経営者や事業担当者に説明するための文章を2〜3文で書く。
+専門用語は使わず、ビジネスへの影響（情報漏洩・信頼失墜・損害賠償・サービス停止など）を軸に伝えること。
+「〜というリスクがあります。このリスクを放置すると〜という損害が発生します。対策の概要は〜です。」という構成を目安にすること。
+
+[3] 「### 優先度の目安」
+このトピックの対策優先度を1行で示す。以下の基準を参考にすること。
+- 高: 個人情報・決済・認証に関わる場合、または攻撃ツールが自動化されている場合
+- 中: 機密性は低いが放置すると連鎖的なリスクにつながる場合
+- 低: 影響範囲が限定的、または対策コストが効果に見合わない場合
+
 # 文字数・ボリュームの基準
-- 本文全体（対話パート＋技術メモ）は2500文字以上4500文字以下にすること
+- 本文全体（対話パート＋技術メモ＋CTO視点メモ）は3000文字以上5500文字以下にすること
 - 対話パートのセキュリティスペシャリストの補足説明は250〜400文字を目安に書く
 - 実際の事例（○○社の情報漏洩事件、ハッカーがよく使う手口など）を最低1件以上、具体的に盛り込む
 - 「今日のまとめ」は箇条書き3〜5点で、各点を2〜3文で説明する
@@ -108,22 +133,20 @@ JSON以外のテキストは一切含めないでください。
 
 
 def _call_api(prompt: str, as_json: bool = False) -> str:
-    """Gemini APIを呼び出す。"""
+    """Gemini APIをSDK経由で呼び出す。"""
     if not API_KEY:
         raise ValueError("GOOGLE_API_KEY is not set.")
 
-    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent"
-    data = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.7}
-    }
+    config = {"temperature": 0.7}
     if as_json:
-        data["generationConfig"]["response_mime_type"] = "application/json"
+        config["response_mime_type"] = "application/json"
 
-    resp = requests.post(url, headers={"Content-Type": "application/json"}, json=data, params={"key": API_KEY})
-    resp.raise_for_status()
-    result = resp.json()
-    return result["candidates"][0]["content"]["parts"][0]["text"]
+    model = genai.GenerativeModel(
+        model_name=GEMINI_MODEL,
+        generation_config=config
+    )
+    response = model.generate_content(prompt)
+    return response.text
 
 
 def _extract_json(text: str) -> str:

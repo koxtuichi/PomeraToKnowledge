@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomera Thought World</title>
+  <script src="./game_dashboard_data.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.min.js"></script>
+  <style>
+    :root {
+      --ink: #20170f;
+      --paper: #e8d2a6;
+      --panel: #f4e1b6;
+      --panel-strong: #d8b777;
+      --line: #6d4a24;
+      --green: #587d45;
+      --blue: #3f7180;
+      --violet: #8a7249;
+      --gold: #a8732b;
+      --red: #9b4d35;
+      --text-soft: #5d4b32;
+      --shadow: rgba(42, 27, 12, 0.24);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans JP", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #241b12;
+      color: var(--ink);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #app {
+      display: grid;
+      grid-template-rows: 48px 1fr;
+      height: 100vh;
+      min-width: 980px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 280px 1fr 360px;
+      align-items: center;
+      gap: 12px;
+      background:
+        linear-gradient(180deg, rgba(255, 233, 164, 0.08), transparent 48%),
+        #272017;
+      color: var(--paper);
+      border-bottom: 3px solid #120d08;
+      padding: 0 16px;
+      box-shadow: inset 0 -1px 0 rgba(244, 207, 128, 0.28);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .mark {
+      width: 28px;
+      height: 28px;
+      image-rendering: pixelated;
+      background:
+        linear-gradient(135deg, #d6a042 0 27%, transparent 27% 72%, #7d4d20 72%),
+        linear-gradient(45deg, transparent 0 31%, #f0d889 31% 69%, transparent 69%);
+      border: 2px solid #f0d57c;
+      box-shadow: 0 0 0 2px #4a3117;
+    }
+
+    .hud-stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(92px, 1fr));
+      gap: 8px;
+    }
+
+    .hud-stat {
+      border: 1px solid rgba(229, 183, 94, 0.52);
+      background:
+        linear-gradient(180deg, rgba(255, 226, 139, 0.12), rgba(61, 40, 20, 0.08)),
+        rgba(46, 34, 22, 0.82);
+      border-radius: 3px;
+      padding: 5px 8px;
+      box-shadow: inset 0 0 0 1px rgba(25, 15, 8, 0.7);
+    }
+
+    .hud-stat b {
+      display: block;
+      font-size: 15px;
+      line-height: 1;
+      color: #f5d16f;
+    }
+
+    .hud-stat span {
+      display: block;
+      margin-top: 3px;
+      font-size: 10px;
+      color: #d8d0bc;
+    }
+
+    .generated {
+      text-align: right;
+      font-size: 11px;
+      color: #d8d0bc;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    #layout {
+      display: grid;
+      grid-template-columns: 260px 1fr 340px;
+      min-height: 0;
+      background: #2a2116;
+    }
+
+    .side {
+      min-height: 0;
+      overflow: auto;
+      background:
+        linear-gradient(90deg, rgba(109, 74, 36, 0.18), transparent 14px),
+        linear-gradient(180deg, rgba(255, 247, 210, 0.5), transparent 28%),
+        var(--paper);
+      border-right: 4px solid #25180c;
+      padding: 14px;
+    }
+
+    .side.right {
+      border-right: 0;
+      border-left: 4px solid #25180c;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .section {
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #3c3428;
+    }
+
+    .section-title span {
+      color: var(--text-soft);
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: #f4dfad;
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 32px;
+      cursor: pointer;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 248, 216, 0.7),
+        inset 0 -2px 0 rgba(83, 54, 24, 0.14);
+    }
+
+    .chip.active {
+      background: #312313;
+      color: #fff5d2;
+      border-color: #312313;
+    }
+
+    .legend {
+      display: grid;
+      gap: 6px;
+    }
+
+    .legend-row {
+      display: grid;
+      grid-template-columns: 16px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border: 1px solid rgba(31, 36, 33, 0.38);
+      image-rendering: pixelated;
+    }
+
+    .swatch.private {
+      background: var(--green);
+    }
+
+    .swatch.knowbe {
+      background: var(--blue);
+    }
+
+    .swatch.saiteki {
+      background: var(--violet);
+    }
+
+    .swatch.shared {
+      background: var(--gold);
+    }
+
+    .bar-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .bar {
+      display: grid;
+      grid-template-columns: 76px 1fr 28px;
+      gap: 8px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .track {
+      height: 8px;
+      background: #decfa9;
+      border: 1px solid #a38a5d;
+    }
+
+    .fill {
+      height: 100%;
+      background: #3f6f58;
+    }
+
+    #gameWrap {
+      position: relative;
+      min-height: 0;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(244, 207, 128, 0.16), transparent 46%),
+        linear-gradient(#273420, #141b12);
+    }
+
+    #game {
+      width: 100%;
+      height: 100%;
+    }
+
+    #game canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .status-ribbon {
+      position: absolute;
+      left: 16px;
+      top: 14px;
+      display: flex;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .ribbon-pill {
+      background: rgba(241, 211, 150, 0.95);
+      border: 2px solid rgba(84, 49, 18, 0.82);
+      border-radius: 2px;
+      color: #2a1b0e;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 5px 0 rgba(31, 36, 33, 0.22);
+    }
+
+    #phaserFallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      text-align: center;
+      padding: 28px;
+      background: #1f2421;
+      color: var(--paper);
+      z-index: 3;
+    }
+
+    .minimap {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      width: 124px;
+      height: 92px;
+      border: 3px solid #3b2410;
+      background: #1b2418;
+      box-shadow:
+        inset 0 0 0 1px rgba(230, 184, 91, 0.55),
+        0 5px 0 rgba(28, 18, 9, 0.35);
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .minimap::before,
+    .minimap::after {
+      content: "";
+      position: absolute;
+      background: #315f78;
+      opacity: 0.92;
+    }
+
+    .minimap::before {
+      left: 54px;
+      top: 0;
+      width: 15px;
+      height: 100%;
+    }
+
+    .minimap::after {
+      left: 0;
+      top: 40px;
+      width: 100%;
+      height: 14px;
+    }
+
+    .mini-zone {
+      position: absolute;
+      width: 42px;
+      height: 28px;
+      border: 1px solid rgba(21, 13, 7, 0.62);
+    }
+
+    .mini-zone.private {
+      left: 8px;
+      top: 8px;
+      background: #618848;
+    }
+
+    .mini-zone.knowbe {
+      right: 8px;
+      top: 8px;
+      background: #8b835b;
+    }
+
+    .mini-zone.saiteki {
+      left: 8px;
+      bottom: 8px;
+      background: #9a814a;
+    }
+
+    .mini-zone.shared {
+      right: 8px;
+      bottom: 8px;
+      background: #ad8541;
+    }
+
+    .mini-dot {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #e7d38c;
+      box-shadow: 0 0 0 1px #3b2410;
+    }
+
+    .detail-card {
+      border: 2px solid var(--line);
+      background: var(--panel);
+      border-radius: 3px;
+      padding: 12px;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 245, 200, 0.5),
+        0 5px 0 var(--shadow);
+    }
+
+    .detail-kicker {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 900;
+      margin-bottom: 7px;
+    }
+
+    .detail-title {
+      font-size: 18px;
+      line-height: 1.35;
+      font-weight: 900;
+      margin-bottom: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-body {
+      font-size: 13px;
+      line-height: 1.65;
+      color: #40382d;
+      overflow-wrap: anywhere;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .meta {
+      background: #e8cc90;
+      border: 1px solid #b59a68;
+      border-radius: 3px;
+      padding: 8px;
+    }
+
+    .meta b {
+      display: block;
+      font-size: 14px;
+      color: #352d22;
+    }
+
+    .meta span {
+      display: block;
+      margin-top: 2px;
+      font-size: 10px;
+      color: var(--text-soft);
+    }
+
+    .node-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .node-item {
+      border: 1px solid #a79062;
+      background: #f4dfad;
+      border-radius: 3px;
+      padding: 9px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(31, 36, 33, 0.1);
+    }
+
+    .node-item.active {
+      background: #312313;
+      color: #fff7dd;
+      border-color: #312313;
+    }
+
+    .node-item strong {
+      display: block;
+      font-size: 13px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .node-item span {
+      display: block;
+      margin-top: 5px;
+      font-size: 10px;
+      color: var(--text-soft);
+    }
+
+    .node-item.active span {
+      color: #d8d0bc;
+    }
+
+    .empty {
+      border: 2px dashed #a79062;
+      border-radius: 8px;
+      padding: 14px;
+      color: var(--text-soft);
+      font-size: 13px;
+      line-height: 1.7;
+      background: #f4dfad;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+    <header>
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <div>Pomera Thought World</div>
+      </div>
+      <div id="hudStats" class="hud-stats"></div>
+      <div id="generated" class="generated"></div>
+    </header>
+
+    <div id="layout">
+      <aside class="side">
+        <section class="section">
+          <div class="section-title">文脈 <span id="contextCount"></span></div>
+          <div id="contextFilters" class="segmented"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-title">種別 <span id="typeCount"></span></div>
+          <div id="typeFilters" class="segmented"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-title">エリア</div>
+          <div class="legend">
+            <div class="legend-row">
+              <i class="swatch private"></i><span>プライベート</span><b id="count-private">0</b>
+            </div>
+            <div class="legend-row">
+              <i class="swatch knowbe"></i><span>Knowbe</span><b id="count-knowbe">0</b>
+            </div>
+            <div class="legend-row">
+              <i class="swatch saiteki"></i><span>Saiteki</span><b id="count-saiteki">0</b>
+            </div>
+            <div class="legend-row">
+              <i class="swatch shared"></i><span>共有</span><b id="count-shared">0</b>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-title">種別分布</div>
+          <div id="typeBars" class="bar-list"></div>
+        </section>
+      </aside>
+
+      <main id="gameWrap">
+        <div class="status-ribbon">
+          <div id="visibleBadge" class="ribbon-pill">0 nodes</div>
+          <div id="sourceBadge" class="ribbon-pill">Neo4j</div>
+        </div>
+        <div class="minimap" aria-hidden="true">
+          <i class="mini-zone private"></i>
+          <i class="mini-zone knowbe"></i>
+          <i class="mini-zone saiteki"></i>
+          <i class="mini-zone shared"></i>
+          <i class="mini-dot" style="left: 24px; top: 22px;"></i>
+          <i class="mini-dot" style="left: 82px; top: 24px;"></i>
+          <i class="mini-dot" style="left: 34px; top: 66px;"></i>
+          <i class="mini-dot" style="left: 92px; top: 64px;"></i>
+        </div>
+        <div id="game"></div>
+        <div id="phaserFallback">
+          <div>
+            <h2>Phaser.js を読み込めませんでした</h2>
+            <p>データは読み込まれています。ネットワーク接続後に再読み込みしてください。</p>
+          </div>
+        </div>
+      </main>
+
+      <aside class="side right">
+        <section class="section">
+          <div class="section-title">選択中</div>
+          <div id="detail" class="detail-card"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-title">注目ノード <span id="focusCount"></span></div>
+          <div id="focusList" class="node-list"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const DATA = window.GAME_DASHBOARD_DATA || {
+      source: 'neo4j',
+      generatedAt: null,
+      areas: [],
+      nodes: [],
+      edges: [],
+      stats: { visibleNodes: 0, visibleEdges: 0, sourceNodes: 0, sourceEdges: 0, byType: {}, byContext: {} }
+    };
+
+    const state = {
+      context: 'all',
+      type: 'all',
+      selectedId: DATA.nodes[0]?.id || null
+    };
+
+    const contextLabels = {
+      all: 'すべて',
+      private: '私事',
+      knowbe: 'Knowbe',
+      saiteki: 'Saiteki',
+      shared: '共有'
+    };
+
+    const typeColors = {
+      '課題': 0x6c4d3f,
+      'タスク': 0x9a732e,
+      '感情': 0xb44f47,
+      '知見': 0x3f7e7a,
+      '解決策': 0x527eaa,
+      '結果': 0x5f8d55,
+      '日記': 0x8f6f43,
+      '人物': 0x7b5fa4,
+      Unknown: 0x6f7166
+    };
+
+    const PIXEL_SPRITE_KEYS = [
+      'diary',
+      'cave',
+      'board',
+      'flame',
+      'mist',
+      'crystal',
+      'bridge',
+      'flower',
+      'person',
+      'flag',
+      'stone',
+      'tree',
+      'ore',
+      'crates',
+      'farm',
+      'tent',
+      'watchtower'
+    ];
+
+    function formatDate(value) {
+      if (!value) return '';
+      if (value.includes('T')) return value.replace('T', ' ').slice(0, 16);
+      return value;
+    }
+
+    function nodeMatches(node) {
+      return (state.context === 'all' || node.context === state.context)
+        && (state.type === 'all' || node.type === state.type);
+    }
+
+    function visibleNodes() {
+      return DATA.nodes.filter(nodeMatches);
+    }
+
+    function selectedNode() {
+      return DATA.nodes.find(n => n.id === state.selectedId) || visibleNodes()[0] || null;
+    }
+
+    function setSelected(id) {
+      state.selectedId = id;
+      renderDetail();
+      renderFocusList();
+      if (window.thoughtWorldScene) {
+        window.thoughtWorldScene.selectNode(id, true);
+      }
+    }
+
+    function renderHud() {
+      const stats = DATA.stats || {};
+      const items = [
+        ['表示', stats.visibleNodes || DATA.nodes.length || 0],
+        ['関係', stats.visibleEdges || DATA.edges.length || 0],
+        ['全ノード', stats.sourceNodes || DATA.nodes.length || 0],
+        ['未解決', stats.openItems || 0],
+        ['強い感情', stats.strongEmotions || 0]
+      ];
+      document.getElementById('hudStats').innerHTML = items.map(([label, value]) => `
+        <div class="hud-stat"><b>${value}</b><span>${label}</span></div>
+      `).join('');
+
+      const generated = DATA.generatedAt ? formatDate(DATA.generatedAt) : 'Neo4j export not generated';
+      document.getElementById('generated').textContent = `${DATA.source || 'neo4j'} / ${generated}`;
+    }
+
+    function renderFilters() {
+      const contexts = ['all', 'private', 'knowbe', 'saiteki', 'shared'];
+      document.getElementById('contextFilters').innerHTML = contexts.map(context => `
+        <button class="chip ${state.context === context ? 'active' : ''}" data-context="${context}">
+          ${contextLabels[context] || context}
+        </button>
+      `).join('');
+
+      const types = ['all', ...Object.keys(DATA.stats?.byType || {}).sort((a, b) => {
+        return (DATA.stats.byType[b] || 0) - (DATA.stats.byType[a] || 0);
+      })];
+      document.getElementById('typeFilters').innerHTML = types.map(type => `
+        <button class="chip ${state.type === type ? 'active' : ''}" data-type="${type}">
+          ${type === 'all' ? 'すべて' : type}
+        </button>
+      `).join('');
+
+      document.querySelectorAll('[data-context]').forEach(button => {
+        button.addEventListener('click', () => {
+          state.context = button.dataset.context;
+          if (!selectedNode() || !nodeMatches(selectedNode())) {
+            state.selectedId = visibleNodes()[0]?.id || null;
+          }
+          renderAll();
+          window.thoughtWorldScene?.applyFilters();
+        });
+      });
+
+      document.querySelectorAll('[data-type]').forEach(button => {
+        button.addEventListener('click', () => {
+          state.type = button.dataset.type;
+          if (!selectedNode() || !nodeMatches(selectedNode())) {
+            state.selectedId = visibleNodes()[0]?.id || null;
+          }
+          renderAll();
+          window.thoughtWorldScene?.applyFilters();
+        });
+      });
+    }
+
+    function renderLegend() {
+      const counts = DATA.stats?.byContext || {};
+      ['private', 'knowbe', 'saiteki', 'shared'].forEach(key => {
+        const el = document.getElementById(`count-${key}`);
+        if (el) el.textContent = counts[key] || 0;
+      });
+    }
+
+    function renderTypeBars() {
+      const counts = DATA.stats?.byType || {};
+      const max = Math.max(...Object.values(counts), 1);
+      document.getElementById('typeBars').innerHTML = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([type, count]) => `
+          <div class="bar">
+            <span>${type}</span>
+            <div class="track"><div class="fill" style="width:${Math.max(6, count / max * 100)}%"></div></div>
+            <b>${count}</b>
+          </div>
+        `).join('');
+    }
+
+    function renderDetail() {
+      const node = selectedNode();
+      const detail = document.getElementById('detail');
+      if (!node) {
+        detail.innerHTML = '<div class="empty">Neo4jから画面用データを生成すると、ここにノード詳細が表示されます。</div>';
+        return;
+      }
+      const context = contextLabels[node.context] || node.context || '共有';
+      detail.innerHTML = `
+        <div class="detail-kicker">${node.type || 'Unknown'} / ${context}</div>
+        <h2 class="detail-title">${escapeHtml(node.label || node.id)}</h2>
+        <p class="detail-body">${escapeHtml(node.detail || '詳細なし')}</p>
+        <div class="meta-grid">
+          <div class="meta"><b>${node.status || '-'}</b><span>状態</span></div>
+          <div class="meta"><b>${node.date || '-'}</b><span>日付</span></div>
+          <div class="meta"><b>${node.weight ?? 0}</b><span>Weight</span></div>
+          <div class="meta"><b>${node.activeSentiment ?? 0}</b><span>Sentiment</span></div>
+        </div>
+      `;
+    }
+
+    function renderFocusList() {
+      const nodes = visibleNodes().sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 14);
+      document.getElementById('focusCount').textContent = String(nodes.length);
+      document.getElementById('visibleBadge').textContent = `${nodes.length}/${visibleNodes().length} focus`;
+      document.getElementById('focusList').innerHTML = nodes.map(node => `
+        <button class="node-item ${node.id === state.selectedId ? 'active' : ''}" data-node-id="${escapeAttr(node.id)}">
+          <strong>${escapeHtml(node.label || node.id)}</strong>
+          <span>${escapeHtml(node.type)} / ${escapeHtml(contextLabels[node.context] || node.context || '')} / score ${node.score || 0}</span>
+        </button>
+      `).join('');
+      document.querySelectorAll('[data-node-id]').forEach(button => {
+        button.addEventListener('click', () => setSelected(button.dataset.nodeId));
+      });
+    }
+
+    function renderAll() {
+      renderFilters();
+      renderLegend();
+      renderTypeBars();
+      renderDetail();
+      renderFocusList();
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value).replace(/`/g, '&#96;');
+    }
+
+    function makeTexture(scene, key, draw) {
+      const g = scene.make.graphics({ x: 0, y: 0, add: false });
+      draw(g);
+      g.generateTexture(key, 32, 32);
+      g.destroy();
+    }
+
+    function createTextures(scene) {
+      makeTexture(scene, 'diary', g => {
+        g.fillStyle(0x8f6f43, 1).fillRect(6, 5, 20, 22);
+        g.fillStyle(0xf7e5ba, 1).fillRect(10, 7, 13, 18);
+        g.fillStyle(0x2d2a24, 1).fillRect(8, 5, 3, 22);
+        g.lineStyle(2, 0x2d2a24).strokeRect(6, 5, 20, 22);
+      });
+      makeTexture(scene, 'cave', g => {
+        g.fillStyle(0x6c4d3f, 1).fillTriangle(16, 4, 29, 27, 3, 27);
+        g.fillStyle(0x221b20, 1).fillEllipse(16, 21, 13, 12);
+        g.lineStyle(2, 0x2b201e).strokeTriangle(16, 4, 29, 27, 3, 27);
+      });
+      makeTexture(scene, 'board', g => {
+        g.fillStyle(0x9a732e, 1).fillRect(6, 7, 20, 14);
+        g.fillStyle(0x4c3520, 1).fillRect(10, 21, 4, 8).fillRect(19, 21, 4, 8);
+        g.lineStyle(2, 0x2b201e).strokeRect(6, 7, 20, 14);
+      });
+      makeTexture(scene, 'flame', g => {
+        g.fillStyle(0xb44f47, 1).fillTriangle(16, 2, 27, 27, 5, 27);
+        g.fillStyle(0xf0b84d, 1).fillTriangle(17, 9, 23, 27, 10, 27);
+        g.fillStyle(0xffe082, 1).fillTriangle(16, 15, 20, 27, 12, 27);
+      });
+      makeTexture(scene, 'mist', g => {
+        g.fillStyle(0x8fa0a2, 0.95).fillRect(4, 10, 22, 5).fillRect(8, 17, 20, 5).fillRect(3, 24, 18, 4);
+        g.fillStyle(0xd7e0df, 0.85).fillRect(10, 8, 14, 4).fillRect(4, 19, 15, 4);
+      });
+      makeTexture(scene, 'crystal', g => {
+        g.fillStyle(0x3f7e7a, 1).fillTriangle(16, 3, 28, 18, 16, 30);
+        g.fillStyle(0x60b7a9, 1).fillTriangle(16, 3, 16, 30, 5, 18);
+        g.lineStyle(2, 0x1d3a3a).strokeTriangle(16, 3, 28, 18, 16, 30).strokeTriangle(16, 3, 16, 30, 5, 18);
+      });
+      makeTexture(scene, 'bridge', g => {
+        g.fillStyle(0x527eaa, 1).fillRect(4, 13, 24, 8);
+        g.fillStyle(0xe5d2a1, 1).fillRect(6, 15, 4, 4).fillRect(14, 15, 4, 4).fillRect(22, 15, 4, 4);
+        g.lineStyle(2, 0x23364d).strokeRect(4, 13, 24, 8);
+      });
+      makeTexture(scene, 'flower', g => {
+        g.fillStyle(0x5f8d55, 1).fillRect(15, 15, 3, 14);
+        g.fillStyle(0xd85b7a, 1).fillCircle(16, 12, 6).fillCircle(11, 15, 4).fillCircle(21, 15, 4);
+        g.fillStyle(0xffdf6f, 1).fillCircle(16, 14, 3);
+      });
+      makeTexture(scene, 'person', g => {
+        g.fillStyle(0x7b5fa4, 1).fillCircle(16, 9, 6);
+        g.fillStyle(0x3f2d53, 1).fillRect(10, 15, 12, 13);
+        g.fillStyle(0xf4d0a0, 1).fillRect(13, 8, 6, 4);
+      });
+      makeTexture(scene, 'flag', g => {
+        g.fillStyle(0x2f352d, 1).fillRect(9, 5, 3, 24);
+        g.fillStyle(0xd6aa43, 1).fillTriangle(12, 6, 27, 11, 12, 17);
+        g.lineStyle(1, 0x5e431b).strokeTriangle(12, 6, 27, 11, 12, 17);
+      });
+      makeTexture(scene, 'stone', g => {
+        g.fillStyle(0x6f7166, 1).fillRoundedRect(6, 9, 20, 17, 4);
+        g.lineStyle(2, 0x393b36).strokeRoundedRect(6, 9, 20, 17, 4);
+      });
+    }
+
+    function makeIsoTexture(scene, key, width, height, draw) {
+      const g = scene.make.graphics({ x: 0, y: 0, add: false });
+      draw(g);
+      if (scene.textures.exists(key)) scene.textures.remove(key);
+      g.generateTexture(key, width, height);
+      g.destroy();
+    }
+
+    function drawIsoBase(g, cx, cy, w, h, fill, stroke) {
+      g.fillStyle(0x1b1a14, 0.22);
+      g.fillEllipse(cx + 4, cy + h / 2 + 4, w * 0.82, h * 0.72);
+      g.fillStyle(fill, 1);
+      g.fillPoints([
+        { x: cx, y: cy - h / 2 },
+        { x: cx + w / 2, y: cy },
+        { x: cx, y: cy + h / 2 },
+        { x: cx - w / 2, y: cy }
+      ], true);
+      g.lineStyle(2, stroke, 1);
+      g.strokePoints([
+        { x: cx, y: cy - h / 2 },
+        { x: cx + w / 2, y: cy },
+        { x: cx, y: cy + h / 2 },
+        { x: cx - w / 2, y: cy }
+      ], true);
+    }
+
+    function drawIsoSlab(g, cx, cy, w, h, top, left, right, stroke) {
+      const topPts = [
+        { x: cx, y: cy - h / 2 },
+        { x: cx + w / 2, y: cy },
+        { x: cx, y: cy + h / 2 },
+        { x: cx - w / 2, y: cy }
+      ];
+      const drop = 12;
+      const front = topPts[2];
+      const rightP = topPts[1];
+      const leftP = topPts[3];
+      g.fillStyle(left, 1).fillPoints([
+        leftP,
+        front,
+        { x: front.x, y: front.y + drop },
+        { x: leftP.x, y: leftP.y + drop }
+      ], true);
+      g.fillStyle(right, 1).fillPoints([
+        rightP,
+        front,
+        { x: front.x, y: front.y + drop },
+        { x: rightP.x, y: rightP.y + drop }
+      ], true);
+      g.fillStyle(top, 1).fillPoints(topPts, true);
+      g.lineStyle(2, stroke, 1).strokePoints(topPts, true);
+    }
+
+    function drawIsoHouse(g, cx, cy, body, roof, accent, height = 28) {
+      drawIsoSlab(g, cx, cy, 58, 30, 0xa68b65, 0x6f5738, 0x876a42, 0x332315);
+      const y = cy - height;
+      g.fillStyle(body, 1).fillPoints([
+        { x: cx - 24, y: y + 18 },
+        { x: cx, y: y + 31 },
+        { x: cx, y: cy + 7 },
+        { x: cx - 24, y: cy - 6 }
+      ], true);
+      g.fillStyle(body + 0x161000, 1).fillPoints([
+        { x: cx + 24, y: y + 18 },
+        { x: cx, y: y + 31 },
+        { x: cx, y: cy + 7 },
+        { x: cx + 24, y: cy - 6 }
+      ], true);
+      g.fillStyle(roof, 1).fillPoints([
+        { x: cx, y: y },
+        { x: cx + 32, y: y + 18 },
+        { x: cx, y: y + 38 },
+        { x: cx - 32, y: y + 18 }
+      ], true);
+      g.fillStyle(roof - 0x201000, 1).fillPoints([
+        { x: cx, y: y + 38 },
+        { x: cx + 32, y: y + 18 },
+        { x: cx + 26, y: y + 32 },
+        { x: cx, y: y + 49 }
+      ], true);
+      g.lineStyle(2, 0x2b2015, 1).strokePoints([
+        { x: cx, y: y },
+        { x: cx + 32, y: y + 18 },
+        { x: cx, y: y + 38 },
+        { x: cx - 32, y: y + 18 }
+      ], true);
+      g.fillStyle(0x2c1c13, 1).fillRect(cx - 7, cy - 13, 11, 18);
+      g.fillStyle(accent, 1).fillRect(cx - 20, cy - 23, 7, 7).fillRect(cx + 13, cy - 21, 7, 7);
+      g.fillStyle(0xf2d184, 0.92).fillRect(cx - 18, cy - 21, 3, 3).fillRect(cx + 15, cy - 19, 3, 3);
+    }
+
+    function drawTreeCluster(g, cx, cy) {
+      const trunks = [
+        [cx - 25, cy + 4],
+        [cx + 26, cy + 8],
+        [cx - 12, cy + 18]
+      ];
+      trunks.forEach(([x, y], index) => {
+        g.fillStyle(0x4a2d18, 1).fillRect(x - 2, y - 7, 4, 12);
+        g.fillStyle(index === 1 ? 0x476a35 : 0x3f7a38, 1).fillCircle(x, y - 10, 8);
+        g.fillStyle(0x6d9a50, 1).fillCircle(x - 4, y - 13, 5);
+      });
+    }
+
+    function drawFence(g, cx, cy) {
+      g.lineStyle(2, 0xd4b06c, 1);
+      g.lineBetween(cx - 31, cy + 2, cx - 12, cy + 11);
+      g.lineBetween(cx + 12, cy + 11, cx + 31, cy + 2);
+      g.fillStyle(0x5d3d1d, 1).fillRect(cx - 31, cy - 3, 3, 10).fillRect(cx - 12, cy + 6, 3, 10).fillRect(cx + 11, cy + 6, 3, 10).fillRect(cx + 30, cy - 3, 3, 10);
+    }
+
+    function createIsoTextures(scene) {
+      makeIsoTexture(scene, 'diary', 120, 132, g => {
+        drawIsoHouse(g, 60, 98, 0x8d673c, 0xb37a38, 0xf1d184, 35);
+        g.fillStyle(0x45301e, 1).fillRect(67, 44, 9, 17);
+        g.fillStyle(0x23160d, 1).fillRect(70, 38, 5, 8);
+        g.fillStyle(0xf7e6b1, 1).fillRect(48, 70, 24, 16);
+        g.fillStyle(0x6c5332, 1).fillRect(52, 75, 16, 2).fillRect(52, 80, 16, 2);
+        drawFence(g, 60, 99);
+        drawTreeCluster(g, 60, 91);
+      });
+
+      makeIsoTexture(scene, 'cave', 124, 126, g => {
+        drawIsoBase(g, 62, 97, 76, 36, 0x6f654e, 0x342719);
+        g.fillStyle(0x524f45, 1).fillTriangle(62, 21, 101, 92, 22, 92);
+        g.fillStyle(0x6b6659, 1).fillTriangle(62, 21, 45, 80, 77, 82);
+        g.fillStyle(0x817966, 1).fillTriangle(42, 42, 17, 90, 55, 83);
+        g.fillStyle(0x3c372f, 1).fillTriangle(78, 47, 107, 93, 69, 84);
+        g.fillStyle(0x181614, 1).fillEllipse(62, 82, 33, 28);
+        g.fillStyle(0x27231e, 1).fillEllipse(62, 86, 22, 18);
+        g.fillStyle(0xb3a27a, 1).fillCircle(35, 90, 3).fillCircle(91, 91, 3).fillCircle(24, 83, 2);
+        drawTreeCluster(g, 62, 94);
+        g.lineStyle(2, 0x231b15).strokeTriangle(62, 21, 101, 92, 22, 92);
+      });
+
+      makeIsoTexture(scene, 'board', 120, 132, g => {
+        drawIsoSlab(g, 60, 101, 76, 38, 0x9a7b42, 0x6f5429, 0x806131, 0x342411);
+        g.fillStyle(0x76431f, 1).fillRect(37, 55, 46, 34);
+        g.fillStyle(0xa0642d, 1).fillRect(40, 58, 40, 26);
+        g.fillStyle(0xd7b36a, 1).fillRect(45, 62, 30, 16);
+        g.fillStyle(0x5b351b, 1).fillRect(41, 88, 7, 25).fillRect(72, 88, 7, 25);
+        g.lineStyle(2, 0x2b2015).strokeRect(37, 55, 46, 34);
+        g.fillStyle(0x7f4f2a, 1).fillRect(27, 89, 12, 10).fillRect(82, 88, 11, 11);
+        g.fillStyle(0xd9c58d, 1).fillRect(29, 91, 7, 5);
+        drawFence(g, 60, 101);
+      });
+
+      makeIsoTexture(scene, 'flame', 112, 118, g => {
+        drawIsoBase(g, 56, 94, 70, 34, 0x6d5532, 0x302116);
+        g.fillStyle(0x3a2418, 1).fillRect(33, 82, 47, 9);
+        g.fillStyle(0x754323, 1).fillPoints([
+          { x: 36, y: 79 }, { x: 56, y: 70 }, { x: 78, y: 79 }, { x: 57, y: 88 }
+        ], true);
+        g.fillStyle(0xa94437, 1).fillTriangle(56, 25, 86, 87, 27, 87);
+        g.fillStyle(0xf09a35, 1).fillTriangle(59, 39, 76, 87, 35, 87);
+        g.fillStyle(0xffda68, 1).fillTriangle(56, 52, 68, 87, 43, 87);
+        g.fillStyle(0xffeeb0, 1).fillTriangle(56, 65, 62, 87, 49, 87);
+        g.fillStyle(0xe6b45c, 0.36).fillCircle(56, 76, 33);
+      });
+
+      makeIsoTexture(scene, 'mist', 118, 112, g => {
+        drawIsoBase(g, 59, 88, 76, 34, 0x5c6a64, 0x2d3b35);
+        g.fillStyle(0x39453f, 1).fillRect(42, 54, 34, 31);
+        g.fillStyle(0x51605b, 1).fillTriangle(59, 30, 82, 54, 59, 78);
+        g.fillStyle(0xaebbb8, 0.86).fillRect(20, 41, 67, 8).fillRect(32, 56, 62, 8).fillRect(16, 74, 55, 7);
+        g.fillStyle(0xe1e7df, 0.72).fillRect(38, 34, 42, 5).fillRect(24, 63, 45, 5);
+        g.fillStyle(0x1f2421, 0.22).fillEllipse(59, 86, 47, 17);
+      });
+
+      makeIsoTexture(scene, 'crystal', 122, 142, g => {
+        drawIsoHouse(g, 61, 106, 0x55675a, 0x4d8a86, 0xa8ead8, 30);
+        g.fillStyle(0x2f6d6b, 1).fillTriangle(61, 9, 91, 72, 61, 108);
+        g.fillStyle(0x68c5ae, 1).fillTriangle(61, 9, 61, 108, 31, 72);
+        g.fillStyle(0x9ee4d2, 0.9).fillTriangle(61, 9, 71, 70, 61, 91);
+        g.fillStyle(0x2a514f, 1).fillTriangle(44, 51, 24, 88, 55, 84);
+        g.fillStyle(0x7cd5c4, 1).fillTriangle(78, 52, 100, 89, 69, 85);
+        g.lineStyle(2, 0x153635).strokeTriangle(61, 9, 91, 72, 61, 108).strokeTriangle(61, 9, 61, 108, 31, 72);
+      });
+
+      makeIsoTexture(scene, 'bridge', 132, 96, g => {
+        drawIsoBase(g, 66, 73, 96, 40, 0x566a5e, 0x26332d);
+        g.fillStyle(0x8b6234, 1).fillPoints([
+          { x: 20, y: 54 }, { x: 64, y: 33 }, { x: 112, y: 54 }, { x: 67, y: 76 }
+        ], true);
+        g.fillStyle(0x5d371e, 1).fillPoints([
+          { x: 20, y: 54 }, { x: 67, y: 76 }, { x: 67, y: 86 }, { x: 20, y: 64 }
+        ], true);
+        g.lineStyle(2, 0x3a2415).strokePoints([
+          { x: 20, y: 54 }, { x: 64, y: 33 }, { x: 112, y: 54 }, { x: 67, y: 76 }
+        ], true);
+        g.lineStyle(2, 0xd2aa62).lineBetween(32, 54, 75, 72).lineBetween(47, 47, 91, 64).lineBetween(62, 40, 105, 58);
+        g.fillStyle(0xe4c077, 1).fillRect(32, 49, 4, 10).fillRect(95, 49, 4, 10);
+      });
+
+      makeIsoTexture(scene, 'flower', 120, 112, g => {
+        drawIsoBase(g, 60, 87, 78, 36, 0x6d8a4e, 0x2e4526);
+        g.fillStyle(0xa37a42, 1).fillRect(35, 59, 50, 19);
+        g.fillStyle(0x5f8d55, 1).fillRect(37, 72, 46, 8);
+        for (let i = 0; i < 6; i++) {
+          const x = 39 + i * 8;
+          const y = 55 + (i % 2) * 4;
+          g.fillStyle(i % 3 === 0 ? 0xe1c96f : i % 3 === 1 ? 0xd36a72 : 0xf0df9a, 1).fillRect(x, y, 6, 7);
+        }
+        g.fillStyle(0x876235, 1).fillRect(25, 76, 14, 9).fillRect(81, 75, 13, 10);
+        drawFence(g, 60, 87);
+      });
+
+      makeIsoTexture(scene, 'person', 100, 122, g => {
+        drawIsoBase(g, 50, 96, 60, 28, 0x6f7f55, 0x2f3c25);
+        g.fillStyle(0x2c2118, 0.28).fillEllipse(50, 89, 30, 12);
+        g.fillStyle(0x74553a, 1).fillRect(44, 59, 13, 28);
+        g.fillStyle(0x4c6f86, 1).fillRect(40, 51, 22, 20);
+        g.fillStyle(0xf0c78f, 1).fillCircle(51, 38, 11);
+        g.fillStyle(0x51351f, 1).fillRect(40, 29, 22, 9);
+        g.fillStyle(0x2b2015, 1).fillRect(44, 86, 5, 11).fillRect(55, 86, 5, 11);
+        g.fillStyle(0xd3a44d, 1).fillRect(30, 74, 11, 8).fillRect(63, 72, 10, 9);
+      });
+
+      makeIsoTexture(scene, 'flag', 112, 136, g => {
+        drawIsoHouse(g, 56, 104, 0x755a37, 0xa34e34, 0xf2d184, 24);
+        g.fillStyle(0x342719, 1).fillRect(50, 26, 6, 67);
+        g.fillStyle(0xd6aa43, 1).fillTriangle(56, 27, 92, 40, 56, 55);
+        g.fillStyle(0x9c3f32, 1).fillTriangle(56, 55, 84, 65, 56, 78);
+        g.lineStyle(2, 0x5e431b).strokeTriangle(56, 27, 92, 40, 56, 55);
+        g.fillStyle(0xe9c46a, 1).fillRect(34, 85, 44, 7);
+      });
+
+      makeIsoTexture(scene, 'stone', 112, 108, g => {
+        drawIsoBase(g, 56, 84, 74, 34, 0x6d6e62, 0x34362f);
+        g.fillStyle(0x8c8d7e, 1).fillRect(38, 48, 38, 28);
+        g.fillStyle(0xa1a28e, 1).fillRect(42, 43, 26, 8);
+        g.fillStyle(0x5f6158, 1).fillRect(38, 70, 38, 8);
+        g.lineStyle(2, 0x393b36).strokeRect(38, 48, 38, 28);
+        g.fillStyle(0x4f534b, 1).fillRect(29, 80, 13, 7).fillRect(78, 78, 12, 8);
+      });
+    }
+
+    class ThoughtWorldScene extends Phaser.Scene {
+      constructor() {
+        super('ThoughtWorldScene');
+        this.tile = 32;
+        this.tileW = 64;
+        this.tileH = 32;
+        this.isoOrigin = { x: 1320, y: 70 };
+        this.nodeSprites = new Map();
+        this.edgeGraphics = null;
+        this.selectedGlow = null;
+        this.dragStart = null;
+      }
+
+      preload() {
+        PIXEL_SPRITE_KEYS.forEach(key => {
+          this.load.image(key, `assets/thought_world/${key}.png`);
+        });
+      }
+
+      create() {
+        window.thoughtWorldScene = this;
+        if (PIXEL_SPRITE_KEYS.every(key => !this.textures.exists(key))) {
+          createIsoTextures(this);
+        }
+        this.cameras.main.setBackgroundColor('#172119');
+        this.drawWorld();
+        this.createAmbientProps();
+        this.createNodes();
+        this.applyFilters();
+        this.setupCamera();
+        if (state.selectedId) this.selectNode(state.selectedId, true);
+      }
+
+      project(x, y, z = 0) {
+        return {
+          x: (x - y) * (this.tileW / 2) + this.isoOrigin.x,
+          y: (x + y) * (this.tileH / 2) + this.isoOrigin.y - z
+        };
+      }
+
+      drawIsoTile(g, gx, gy, fill, stroke, alpha = 1) {
+        const p = this.project(gx, gy);
+        const halfW = this.tileW / 2;
+        const halfH = this.tileH / 2;
+        const points = [
+          { x: p.x, y: p.y - halfH },
+          { x: p.x + halfW, y: p.y },
+          { x: p.x, y: p.y + halfH },
+          { x: p.x - halfW, y: p.y }
+        ];
+        g.fillStyle(fill, alpha).fillPoints(points, true);
+        g.lineStyle(1, stroke, 0.14).strokePoints(points, true);
+      }
+
+      drawTerrainDetail(g, gx, gy, areaId, seed) {
+        const p = this.project(gx, gy);
+        const jitterX = ((seed * 11) % 21) - 10;
+        const jitterY = ((seed * 7) % 11) - 5;
+        const x = p.x + jitterX;
+        const y = p.y + jitterY;
+
+        if (areaId === 'private') {
+          if (seed % 4 === 0) {
+            g.lineStyle(1, 0x6c8c42, 0.72).lineBetween(x - 9, y + 4, x - 2, y - 3).lineBetween(x + 2, y + 4, x + 9, y - 2);
+            g.fillStyle(0xd8b85f, 0.7).fillCircle(x + 1, y - 3, 2);
+          } else if (seed % 7 === 0) {
+            g.fillStyle(0x395f28, 0.74).fillCircle(x, y, 4).fillCircle(x + 5, y + 2, 3);
+          } else if (seed % 11 === 0) {
+            g.fillStyle(0x9b7b43, 0.38).fillRect(x - 8, y - 2, 14, 3);
+          }
+        }
+
+        if (areaId === 'knowbe') {
+          if (seed % 4 === 0) {
+            g.fillStyle(0xb99b63, 0.55).fillRect(x - 8, y - 2, 15, 3).fillRect(x - 5, y + 4, 12, 3);
+          } else if (seed % 9 === 0) {
+            g.fillStyle(0x8f8a74, 0.72).fillCircle(x - 3, y, 3).fillCircle(x + 3, y + 1, 4);
+          } else if (seed % 13 === 0) {
+            g.lineStyle(1, 0xd8c38d, 0.38).lineBetween(x - 7, y + 2, x + 8, y - 3);
+          }
+        }
+
+        if (areaId === 'saiteki') {
+          if (seed % 6 === 0) {
+            g.fillStyle(0x8a836e, 0.72).fillTriangle(x, y - 7, x + 6, y + 6, x - 6, y + 6);
+            g.lineStyle(1, 0x3f3a2d, 0.75).strokeTriangle(x, y - 7, x + 6, y + 6, x - 6, y + 6);
+          } else if (seed % 10 === 0) {
+            g.fillStyle(0xa78745, 0.46).fillCircle(x, y, 5).fillCircle(x + 6, y + 2, 3);
+          } else if (seed % 14 === 0) {
+            g.lineStyle(1, 0x7d5c2e, 0.44).lineBetween(x - 8, y, x + 9, y + 1);
+          }
+        }
+
+        if (areaId === 'shared') {
+          if (seed % 3 === 0) {
+            g.lineStyle(1, 0x7a572b, 0.5).lineBetween(x - 10, y + 4, x + 9, y - 4);
+            g.lineStyle(1, 0xd1aa63, 0.42).lineBetween(x - 8, y + 5, x + 10, y - 3);
+          } else if (seed % 8 === 0) {
+            g.fillStyle(0xcaa65a, 0.72).fillCircle(x, y, 3).fillCircle(x + 5, y + 1, 2);
+          } else if (seed % 17 === 0) {
+            g.fillStyle(0x674325, 0.36).fillRect(x - 9, y - 1, 18, 2);
+          }
+        }
+      }
+
+      drawTinyTent(g, x, y, color) {
+        g.fillStyle(0x1b1a14, 0.2).fillEllipse(x + 2, y + 12, 32, 12);
+        g.fillStyle(color, 1).fillTriangle(x, y - 7, x + 19, y + 11, x - 20, y + 11);
+        g.fillStyle(color - 0x241400, 1).fillTriangle(x, y - 7, x + 19, y + 11, x, y + 19);
+        g.fillStyle(0xe7c783, 1).fillRect(x - 5, y + 6, 10, 10);
+        g.lineStyle(2, 0x342411, 1).strokeTriangle(x, y - 7, x + 19, y + 11, x - 20, y + 11);
+      }
+
+      drawTinyTower(g, x, y, color) {
+        drawIsoSlab(g, x, y + 18, 42, 20, 0x9b8d72, 0x6f6047, 0x817052, 0x2f291f);
+        g.fillStyle(color, 1).fillRect(x - 12, y - 24, 24, 43);
+        g.fillStyle(color + 0x151515, 1).fillRect(x + 3, y - 24, 9, 43);
+        g.fillStyle(0x3c2a1a, 1).fillRect(x - 15, y - 32, 30, 8);
+        g.fillStyle(0xe7c783, 1).fillRect(x - 5, y - 10, 4, 6).fillRect(x + 5, y - 10, 4, 6);
+        g.lineStyle(2, 0x2b2015, 1).strokeRect(x - 12, y - 24, 24, 43);
+      }
+
+      drawTinyFarm(g, x, y) {
+        drawIsoSlab(g, x, y, 58, 26, 0x94723d, 0x6b4d26, 0x7e5b2e, 0x342411);
+        g.lineStyle(2, 0xd6b66d, 0.85);
+        g.lineBetween(x - 22, y - 2, x + 5, y + 11);
+        g.lineBetween(x - 10, y - 8, x + 17, y + 5);
+        g.lineBetween(x + 4, y - 12, x + 30, y + 1);
+        g.fillStyle(0x506f31, 0.9).fillRect(x - 17, y + 2, 8, 4).fillRect(x + 6, y + 5, 9, 4);
+      }
+
+      drawTinyQuarry(g, x, y) {
+        drawIsoSlab(g, x, y, 58, 26, 0x756f62, 0x514b42, 0x635c50, 0x302a23);
+        g.fillStyle(0x9a9584, 1).fillCircle(x - 12, y - 2, 7).fillCircle(x + 7, y + 5, 8).fillCircle(x + 20, y - 3, 5);
+        g.fillStyle(0x4c463e, 1).fillRect(x - 24, y + 10, 14, 5);
+      }
+
+      drawAreaLandmark(g, area) {
+        const center = this.project(area.origin.x + 2.5, area.origin.y + 2.5, 0);
+        const corner = this.project(area.origin.x + area.size.w - 3, area.origin.y + 2.5, 0);
+        const lower = this.project(area.origin.x + 3.5, area.origin.y + area.size.h - 3, 0);
+
+        if (area.id === 'private') {
+          drawIsoHouse(g, center.x, center.y + 20, 0x8c673b, 0xbe7f35, 0xffdda0, 36);
+          this.drawTinyFarm(g, corner.x, corner.y + 8);
+          this.drawTinyTent(g, lower.x, lower.y, 0xa45d33);
+        } else if (area.id === 'knowbe') {
+          this.drawTinyTower(g, center.x, center.y + 5, 0x6e7d7d);
+          this.drawTinyQuarry(g, corner.x, corner.y + 9);
+          this.drawTinyTent(g, lower.x, lower.y, 0x5c748a);
+        } else if (area.id === 'saiteki') {
+          this.drawTinyTower(g, center.x, center.y + 3, 0x6f5a86);
+          this.drawTinyTent(g, corner.x, corner.y, 0x6c4f8d);
+          this.drawTinyQuarry(g, lower.x, lower.y + 8);
+        } else {
+          drawIsoHouse(g, center.x, center.y + 18, 0x8d6b38, 0xa95035, 0xf1ce79, 28);
+          this.drawTinyFarm(g, corner.x, corner.y + 8);
+          this.drawTinyQuarry(g, lower.x, lower.y + 8);
+        }
+      }
+
+      drawAreaRim(g, area) {
+        const nw = this.project(area.origin.x, area.origin.y);
+        const ne = this.project(area.origin.x + area.size.w, area.origin.y);
+        const se = this.project(area.origin.x + area.size.w, area.origin.y + area.size.h);
+        const sw = this.project(area.origin.x, area.origin.y + area.size.h);
+        g.lineStyle(5, 0x22190e, 0.34).strokePoints([nw, ne, se, sw], true);
+        g.lineStyle(2, 0xd6b66d, 0.4).strokePoints([nw, ne, se, sw], true);
+        [nw, ne, se, sw].forEach((p, index) => {
+          const towerColor = index % 2 === 0 ? 0x756f62 : 0x6b604b;
+          this.drawTinyTower(g, p.x, p.y + 9, towerColor);
+        });
+      }
+
+      drawWaterChannels(g) {
+        const waterTiles = [];
+        for (let y = 2; y < 34; y++) {
+          waterTiles.push([21, y]);
+          waterTiles.push([22, y]);
+        }
+        for (let x = 2; x < 42; x++) {
+          waterTiles.push([x, 17]);
+          waterTiles.push([x, 18]);
+        }
+        waterTiles.forEach(([x, y], index) => {
+          const shade = index % 3 === 0 ? 0x376d86 : index % 3 === 1 ? 0x46859a : 0x2f6177;
+          this.drawIsoTile(g, x, y, shade, 0x1d3b48, 0.95);
+          const p = this.project(x, y);
+          if (index % 5 === 0) {
+            g.lineStyle(1, 0xb7d6cf, 0.5).lineBetween(p.x - 13, p.y + 1, p.x + 12, p.y - 4);
+          }
+        });
+      }
+
+      drawBackdropTiles(g) {
+        for (let y = 0; y < 38; y++) {
+          for (let x = 0; x < 46; x++) {
+            const seed = (x * 43 + y * 71) % 13;
+            const isWater = x > 19 && x < 24 || y > 15 && y < 20;
+            const fill = isWater
+              ? (seed % 3 === 0 ? 0x244d60 : seed % 3 === 1 ? 0x2f6174 : 0x203f52)
+              : (seed % 5 === 0 ? 0x26351f : seed % 5 === 1 ? 0x1e2c1a : 0x17251a);
+            const stroke = isWater ? 0x132b38 : 0x102014;
+            this.drawIsoTile(g, x, y, fill, stroke, 0.95);
+            const p = this.project(x, y);
+            if (isWater && seed % 5 === 0) {
+              g.lineStyle(1, 0x8ebec1, 0.3).lineBetween(p.x - 12, p.y + 2, p.x + 10, p.y - 3);
+            } else if (!isWater && seed % 6 === 0) {
+              g.fillStyle(0x314a27, 0.7).fillCircle(p.x, p.y, 4).fillCircle(p.x + 6, p.y + 3, 3);
+            }
+          }
+        }
+      }
+
+      drawCivilRoad(g, tilePoints) {
+        const points = tilePoints.map(([x, y]) => this.project(x, y, -2));
+        for (let i = 0; i < points.length - 1; i++) {
+          const a = points[i];
+          const b = points[i + 1];
+          g.lineStyle(14, 0x5a3a1e, 0.28).lineBetween(a.x, a.y, b.x, b.y);
+          g.lineStyle(9, 0xa77a3e, 0.75).lineBetween(a.x, a.y, b.x, b.y);
+          g.lineStyle(2, 0xe2c081, 0.42).lineBetween(a.x, a.y - 2, b.x, b.y - 2);
+        }
+        points.forEach((p, index) => {
+          if (index % 2 === 0) {
+            g.fillStyle(0xd6ad64, 0.68).fillCircle(p.x, p.y, 3);
+          }
+        });
+      }
+
+      drawMainRoads(g) {
+        this.drawCivilRoad(g, [[11, 9], [16, 12], [20, 16], [23, 18], [30, 23], [33, 27]]);
+        this.drawCivilRoad(g, [[33, 9], [29, 12], [24, 16], [22, 18], [16, 23], [11, 27]]);
+        this.drawCivilRoad(g, [[11, 9], [18, 10], [24, 11], [33, 9]]);
+        this.drawCivilRoad(g, [[11, 27], [18, 28], [25, 27], [33, 27]]);
+      }
+
+      drawWorld() {
+        this.edgeGraphics = this.add.graphics().setDepth(4);
+        const g = this.add.graphics().setDepth(0);
+        const colorMap = {
+          private: 0x6f914f,
+          knowbe: 0x8b835b,
+          saiteki: 0x9a814a,
+          shared: 0xad8541
+        };
+        const borderMap = {
+          private: 0x304523,
+          knowbe: 0x4c4630,
+          saiteki: 0x5c4624,
+          shared: 0x5b3d1d
+        };
+
+        this.drawBackdropTiles(g);
+
+        DATA.areas.forEach(area => {
+          for (let y = area.origin.y; y < area.origin.y + area.size.h; y++) {
+            for (let x = area.origin.x; x < area.origin.x + area.size.w; x++) {
+              const seed = (x * 37 + y * 19 + area.id.length * 11) % 9;
+              const base = colorMap[area.id] || 0x526052;
+              const tint = seed < 3 ? 0x070500 : seed > 6 ? 0x000b05 : 0;
+              this.drawIsoTile(g, x, y, base + tint, borderMap[area.id] || 0x2d332c, 1);
+              this.drawTerrainDetail(g, x, y, area.id, (x * 97 + y * 53 + area.id.length * 17) % 97);
+            }
+          }
+        });
+
+        this.drawWaterChannels(g);
+        this.drawMainRoads(g);
+
+        DATA.areas.forEach(area => {
+          this.drawAreaRim(g, area);
+          this.drawAreaLandmark(g, area);
+
+          const labelPoint = this.project(
+            area.origin.x + Math.floor(area.size.w / 2),
+            area.origin.y + Math.floor(area.size.h / 2),
+            8
+          );
+          this.add.text(labelPoint.x - 56, labelPoint.y - 16, area.label, {
+            fontFamily: 'monospace',
+            fontSize: '13px',
+            color: '#fff7dd',
+            backgroundColor: 'rgba(42,31,19,0.68)',
+            padding: { x: 8, y: 5 }
+          }).setDepth(3);
+        });
+      }
+
+      propForArea(areaId, seed) {
+        if (areaId === 'private') {
+          if (seed < 16) return { key: 'tree', scale: 0.4 };
+          if (seed < 31) return { key: 'farm', scale: 0.44 };
+          if (seed < 39) return { key: 'tent', scale: 0.36 };
+          if (seed < 47) return { key: 'crates', scale: 0.34 };
+          if (seed < 53) return { key: 'person', scale: 0.29, villager: true };
+        }
+
+        if (areaId === 'knowbe') {
+          if (seed < 15) return { key: 'watchtower', scale: 0.4 };
+          if (seed < 31) return { key: 'ore', scale: 0.39 };
+          if (seed < 40) return { key: 'crates', scale: 0.34 };
+          if (seed < 47) return { key: 'tree', scale: 0.34 };
+          if (seed < 53) return { key: 'person', scale: 0.28, villager: true };
+        }
+
+        if (areaId === 'saiteki') {
+          if (seed < 16) return { key: 'ore', scale: 0.39 };
+          if (seed < 29) return { key: 'watchtower', scale: 0.37 };
+          if (seed < 38) return { key: 'tent', scale: 0.36 };
+          if (seed < 46) return { key: 'tree', scale: 0.33 };
+          if (seed < 52) return { key: 'person', scale: 0.28, villager: true };
+        }
+
+        if (seed < 16) return { key: 'farm', scale: 0.44 };
+        if (seed < 31) return { key: 'crates', scale: 0.35 };
+        if (seed < 41) return { key: 'tent', scale: 0.36 };
+        if (seed < 50) return { key: 'watchtower', scale: 0.37 };
+        if (seed < 56) return { key: 'person', scale: 0.28, villager: true };
+        return null;
+      }
+
+      createAmbientProps() {
+        const occupied = new Set(DATA.nodes.map(node => `${node.position.x},${node.position.y}`));
+        const placed = new Set();
+
+        DATA.areas.forEach(area => {
+          for (let y = area.origin.y + 1; y < area.origin.y + area.size.h - 1; y += 2) {
+            for (let x = area.origin.x + 1; x < area.origin.x + area.size.w - 1; x += 2) {
+              const key = `${x},${y}`;
+              if (occupied.has(key) || placed.has(key)) continue;
+
+              const seed = (x * 73 + y * 97 + area.id.length * 29) % 100;
+              const prop = this.propForArea(area.id, seed);
+              if (!prop || !this.textures.exists(prop.key)) continue;
+
+              const p = this.project(x + ((seed % 3) - 1) * 0.13, y + (((seed >> 2) % 3) - 1) * 0.13);
+              const sprite = this.add.image(p.x, p.y, prop.key)
+                .setOrigin(0.5, 0.86)
+                .setScale(prop.scale)
+                .setDepth(6 + p.y / 10)
+                .setAlpha(prop.villager ? 0.88 : 0.97);
+              if (seed % 2 === 0) sprite.setFlipX(true);
+              if (prop.villager) {
+                this.tweens.add({
+                  targets: sprite,
+                  x: p.x + ((seed % 2 === 0) ? 4 : -4),
+                  y: p.y + ((seed % 3) - 1) * 2,
+                  duration: 1200 + seed * 9,
+                  yoyo: true,
+                  repeat: -1,
+                  ease: 'Sine.easeInOut'
+                });
+              }
+              placed.add(key);
+            }
+          }
+        });
+      }
+
+      createNodes() {
+        DATA.nodes.forEach(node => {
+          const point = this.project(node.position.x, node.position.y);
+          const px = point.x;
+          const py = point.y;
+          const sprite = this.add.image(px, py, node.sprite || 'stone')
+            .setDepth(10 + py / 10)
+            .setInteractive({ useHandCursor: true })
+            .setOrigin(0.5, 0.86);
+          const scale = Phaser.Math.Clamp(0.5 + (node.weight || 1) * 0.048, 0.5, 0.78);
+          sprite.setScale(scale);
+          sprite.nodeId = node.id;
+          sprite.on('pointerdown', () => setSelected(node.id));
+          sprite.on('pointerover', () => sprite.setScale(scale * 1.12));
+          sprite.on('pointerout', () => {
+            if (state.selectedId !== node.id) sprite.setScale(scale);
+          });
+
+          const dot = this.add.circle(px + 16, py - 36, 3, typeColors[node.type] || 0x6f7166, 0.74)
+            .setStrokeStyle(1, 0x1f2421, 0.58)
+            .setDepth(30)
+            .setAlpha(0.72);
+          this.nodeSprites.set(node.id, { sprite, dot, node, baseScale: scale });
+        });
+      }
+
+      setupCamera() {
+        const worldW = 2760;
+        const worldH = 1520;
+        this.cameras.main.setBounds(0, 0, worldW, worldH);
+        this.cameras.main.centerOn(1320, 690);
+        this.cameras.main.setZoom(0.82);
+
+        this.input.on('wheel', (_pointer, _objects, _dx, dy) => {
+          const cam = this.cameras.main;
+          cam.setZoom(Phaser.Math.Clamp(cam.zoom - dy * 0.001, 0.55, 1.6));
+        });
+
+        this.input.on('pointerdown', pointer => {
+          if (pointer.leftButtonDown()) {
+            this.dragStart = { x: pointer.x, y: pointer.y, sx: this.cameras.main.scrollX, sy: this.cameras.main.scrollY };
+          }
+        });
+        this.input.on('pointermove', pointer => {
+          if (!this.dragStart || !pointer.leftButtonDown()) return;
+          const cam = this.cameras.main;
+          cam.scrollX = this.dragStart.sx - (pointer.x - this.dragStart.x) / cam.zoom;
+          cam.scrollY = this.dragStart.sy - (pointer.y - this.dragStart.y) / cam.zoom;
+        });
+        this.input.on('pointerup', () => {
+          this.dragStart = null;
+        });
+
+        this.cursors = this.input.keyboard.createCursorKeys();
+        this.keys = this.input.keyboard.addKeys('W,A,S,D');
+      }
+
+      update() {
+        const cam = this.cameras.main;
+        const speed = 8 / cam.zoom;
+        if (this.cursors?.left.isDown || this.keys?.A.isDown) cam.scrollX -= speed;
+        if (this.cursors?.right.isDown || this.keys?.D.isDown) cam.scrollX += speed;
+        if (this.cursors?.up.isDown || this.keys?.W.isDown) cam.scrollY -= speed;
+        if (this.cursors?.down.isDown || this.keys?.S.isDown) cam.scrollY += speed;
+      }
+
+      applyFilters() {
+        const visible = new Set(visibleNodes().map(n => n.id));
+        this.nodeSprites.forEach(({ sprite, dot, node }) => {
+          const isVisible = visible.has(node.id);
+          sprite.setVisible(isVisible);
+          dot.setVisible(isVisible);
+        });
+        this.drawEdges(visible);
+        document.getElementById('visibleBadge').textContent = `${visible.size} nodes`;
+      }
+
+      drawEdges(visible) {
+        this.edgeGraphics.clear();
+        DATA.edges.forEach(edge => {
+          if (!visible.has(edge.source) || !visible.has(edge.target)) return;
+          const source = this.nodeSprites.get(edge.source)?.node;
+          const target = this.nodeSprites.get(edge.target)?.node;
+          if (!source || !target) return;
+          const s = this.project(source.position.x, source.position.y, -1);
+          const t = this.project(target.position.x, target.position.y, -1);
+          const alpha = Phaser.Math.Clamp((edge.weight || 1) * 0.22, 0.18, 0.62);
+          this.edgeGraphics.lineStyle(5, 0x4b2d16, alpha * 0.38).lineBetween(s.x, s.y, t.x, t.y);
+          this.edgeGraphics.lineStyle(2, 0xd3a85b, alpha * 0.62).lineBetween(s.x, s.y, t.x, t.y);
+          this.edgeGraphics.fillStyle(0xc79a52, alpha * 0.62).fillCircle(s.x, s.y, 2).fillCircle(t.x, t.y, 2);
+        });
+      }
+
+      selectNode(id, focusCamera) {
+        const current = this.nodeSprites.get(id);
+        this.nodeSprites.forEach(({ sprite, baseScale }) => {
+          sprite.setScale(baseScale);
+          sprite.clearTint();
+        });
+        if (!current) return;
+        current.sprite.setScale(current.baseScale * 1.18);
+        current.sprite.setTint(0xfff0a6);
+        if (focusCamera) {
+          this.cameras.main.pan(current.sprite.x, current.sprite.y, 420, 'Sine.easeInOut');
+        }
+      }
+    }
+
+    function startPhaser() {
+      if (!window.Phaser) {
+        document.getElementById('phaserFallback').style.display = 'grid';
+        return;
+      }
+      const config = {
+        type: Phaser.AUTO,
+        parent: 'game',
+        backgroundColor: '#1f2421',
+        scale: {
+          mode: Phaser.Scale.RESIZE,
+          width: '100%',
+          height: '100%'
+        },
+        pixelArt: true,
+        scene: ThoughtWorldScene
+      };
+      new Phaser.Game(config);
+    }
+
+    renderHud();
+    renderAll();
+    startPhaser();
+  </script>
+</body>
+
+</html>

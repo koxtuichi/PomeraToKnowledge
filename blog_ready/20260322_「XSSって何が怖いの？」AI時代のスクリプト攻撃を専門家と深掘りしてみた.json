@@ -1,0 +1,12 @@
+{
+  "title": "「XSSって何が怖いの？」AI時代のスクリプト攻撃を専門家と深掘りしてみた",
+  "description": "XSS（クロスサイトスクリプティング）の基礎知識から、AIを活用した現代の脅威、なりすまし攻撃の仕組みまでを専門家が解説します。",
+  "categories": [
+    "セキュリティ",
+    "学習記録"
+  ],
+  "estimated_read_time": "3分",
+  "source_file": "/tmp/secblog_test.txt",
+  "generated_at": "2026-03-22T00:41:40.890479",
+  "type": "secblog_article"
+}

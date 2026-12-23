@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>日記の詳細 — ふたりの日記</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="firebase-config.js"></script>
+</head>
+
+<body>
+    <header class="site-header">
+        <a class="site-title" href="/">journal</a>
+        <div class="header-actions">
+            <a class="btn btn-ghost" href="/" id="btn-back">← 一覧へ</a>
+        </div>
+    </header>
+
+    <main class="main">
+        <div id="diary-content">
+            <div class="loading">
+                <div class="spinner"></div>
+                <span>読み込み中...</span>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { loadDiary, authorBadgeHtml, formatDate } from "./app.js";
+
+        (async () => {
+            const contentEl = document.getElementById("diary-content");
+            const id = new URLSearchParams(location.search).get("id");
+
+            if (!id) {
+                contentEl.innerHTML = `<div class="error-msg"><p>IDが指定されていません</p></div>`;
+                return;
+            }
+
+            try {
+                const diary = await loadDiary(id);
+
+                if (!diary) {
+                    contentEl.innerHTML = `<div class="error-msg"><p>日記が見つかりませんでした</p></div>`;
+                    return;
+                }
+
+                document.title = `${diary.title || diary.date} — ふたりの日記`;
+
+                const imagesHtml = (diary.imageUrls && diary.imageUrls.length > 0)
+                    ? `<div class="diary-images">${diary.imageUrls.map(url =>
+                        `<img src="${escapeHtml(url)}" alt="日記の画像" loading="lazy" />`
+                    ).join("")}</div>`
+                    : "";
+
+                contentEl.innerHTML = `
+          <article class="card">
+            <h1 class="diary-detail-title">${escapeHtml(diary.title || diary.date || "無題")}</h1>
+            <div class="diary-detail-meta">
+              ${authorBadgeHtml(diary.author, diary.authorLabel)}
+              <span class="diary-meta">${formatDate(diary.date)}</span>
+            </div>
+            <div class="diary-detail-body">${escapeHtml(diary.body || "")}</div>
+            ${imagesHtml}
+          </article>
+        `;
+
+            } catch (err) {
+                contentEl.innerHTML = `
+          <div class="error-msg">
+            <p>読み込みに失敗しました</p>
+            <small>${escapeHtml(err.message)}</small>
+          </div>`;
+                console.error(err);
+            }
+        })();
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+    </script>
+</body>
+
+</html>

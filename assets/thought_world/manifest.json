@@ -1,0 +1,28 @@
+{
+  "generatedBy": "image_gen atlas extracted by scripts/extract_thought_world_atlas.py",
+  "format": "individual transparent PNG sprites",
+  "tileSize": 128,
+  "sourceAtlas": "assets/thought_world/source/ai_sprite_atlas_20260521.png",
+  "preview": "assets/thought_world/source/ai_sprite_preview_20260521.png",
+  "replaceableBy": "Aseprite, Pixelorama, LibreSprite, Tiled/LDtk exports",
+  "artDirection": "cozy isometric diary-biome sprites with painterly pixel-art polish",
+  "sprites": {
+    "board": "assets/thought_world/board.png",
+    "bridge": "assets/thought_world/bridge.png",
+    "cave": "assets/thought_world/cave.png",
+    "crates": "assets/thought_world/crates.png",
+    "crystal": "assets/thought_world/crystal.png",
+    "diary": "assets/thought_world/diary.png",
+    "farm": "assets/thought_world/farm.png",
+    "flag": "assets/thought_world/flag.png",
+    "flame": "assets/thought_world/flame.png",
+    "flower": "assets/thought_world/flower.png",
+    "mist": "assets/thought_world/mist.png",
+    "ore": "assets/thought_world/ore.png",
+    "person": "assets/thought_world/person.png",
+    "stone": "assets/thought_world/stone.png",
+    "tent": "assets/thought_world/tent.png",
+    "tree": "assets/thought_world/tree.png",
+    "watchtower": "assets/thought_world/watchtower.png"
+  }
+}

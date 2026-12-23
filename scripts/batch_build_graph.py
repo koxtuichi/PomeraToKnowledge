@@ -86,7 +86,8 @@ def load_env(base_dir: str) -> dict:
 
 
 def run_one_diary(diary_path: str, dry_run: bool = False) -> bool:
-    """llm_graph_builder.py を1件の日記で実行する。成功なら True を返す。"""
+    print(f"[{diary_path}] を処理中...", flush=True)
+
     cmd = [
         sys.executable,
         os.path.join(SCRIPT_DIR, "llm_graph_builder.py"),
@@ -102,21 +103,15 @@ def run_one_diary(diary_path: str, dry_run: bool = False) -> bool:
 
     result = subprocess.run(
         cmd,
-        capture_output=True,
-        text=True,
         cwd=BASE_DIR,
         env=load_env(BASE_DIR),
     )
 
     if result.returncode != 0:
-        print(f"    ❌ 失敗 (returncode={result.returncode})")
-        print(result.stderr[-500:] if result.stderr else "")
+        print(f"    ❌ 失敗 (returncode={result.returncode})", flush=True)
         return False
     else:
-        # 最後の2行だけ表示（Neo4j同期確認）
-        lines = result.stdout.strip().splitlines()
-        summary = "\n".join(lines[-4:]) if len(lines) > 4 else result.stdout
-        print(summary)
+        print(f"    ✅ 成功", flush=True)
         return True
 
 

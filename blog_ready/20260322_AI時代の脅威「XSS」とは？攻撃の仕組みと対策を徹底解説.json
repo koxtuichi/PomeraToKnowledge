@@ -1,0 +1,13 @@
+{
+  "title": "AI時代の脅威「XSS」とは？攻撃の仕組みと対策を徹底解説",
+  "description": "Webサイトの入力フォームを狙う攻撃「XSS（クロスサイトスクリプティング）」の仕組みを解説。反射型・蓄積型の違いや、AIを活用した最新の攻撃手法まで、セキュリティ初学者向けに分かりやすく深掘りします。",
+  "categories": [
+    "セキュリティ",
+    "Web開発",
+    "脆弱性"
+  ],
+  "estimated_read_time": "3分",
+  "source_file": "/tmp/secblog_test.txt",
+  "generated_at": "2026-03-22T01:13:42.382093",
+  "type": "secblog_article"
+}

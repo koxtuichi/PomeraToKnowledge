@@ -1,0 +1,18 @@
+- generic [active] [ref=e1]:
+  - generic:
+    - heading "日記のブロックバイオーム" [level=1]
+    - paragraph: 仕事、家族、創作、身体感覚がまだ一つに固まりきらず、複数の植生がまだらに共存する森。
+    - generic:
+      - generic:
+        - generic: "76"
+        - generic: 圧力
+      - generic:
+        - generic: "67"
+        - generic: 水
+      - generic:
+        - generic: "80"
+        - generic: 整備
+      - generic:
+        - generic: "90"
+        - generic: 生活
+  - generic: 2026-03-02 - 2026-03-11 / 120 x 62 blocks / houses 3 / chapel 1 / river 1 / caves 2

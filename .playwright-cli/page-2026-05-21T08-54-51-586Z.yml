@@ -1,0 +1,210 @@
+- generic [ref=e2]:
+  - complementary [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]: 🚀
+      - generic [ref=e6]: Antigravity
+    - navigation [ref=e7]:
+      - list [ref=e8]:
+        - listitem [ref=e9]:
+          - generic [ref=e10] [cursor=pointer]:
+            - generic [ref=e11]: 🏠
+            - text: ダッシュボード
+        - listitem [ref=e12]:
+          - generic [ref=e13] [cursor=pointer]:
+            - generic [ref=e14]: 🎯
+            - text: 目標と経緯
+        - listitem [ref=e15]:
+          - generic [ref=e16]: 仕事
+        - listitem [ref=e17]:
+          - generic [ref=e18] [cursor=pointer]:
+            - generic [ref=e19]: 💼
+            - text: Knowbe
+        - listitem [ref=e20]:
+          - generic [ref=e21] [cursor=pointer]:
+            - generic [ref=e22]: 🤖
+            - text: Saiteki
+        - listitem [ref=e23]:
+          - generic [ref=e24]: その他
+        - listitem [ref=e25]:
+          - generic [ref=e26] [cursor=pointer]:
+            - generic [ref=e27]: 🕸️
+            - text: ナレッジグラフ
+        - listitem [ref=e28]:
+          - generic [ref=e29] [cursor=pointer]:
+            - generic [ref=e30]: 💴
+            - text: 家計
+        - listitem [ref=e31]:
+          - generic [ref=e32] [cursor=pointer]:
+            - generic [ref=e33]: 💬
+            - text: チャット
+        - listitem [ref=e34]:
+          - generic [ref=e35] [cursor=pointer]:
+            - generic [ref=e36]: 🔄
+            - text: データ更新
+        - listitem [ref=e37]:
+          - generic [ref=e38]: 世界
+        - listitem [ref=e39]:
+          - generic [ref=e40] [cursor=pointer]:
+            - generic [ref=e41]: ⚔️
+            - text: 異世界の自分
+    - generic [ref=e43]: "最終更新: 2026/5/21 17:48"
+  - main [ref=e44]:
+    - text: 🚀
+    - generic [ref=e314]:
+      - generic [ref=e315]:
+        - heading "🎯 目標と経緯" [level=1] [ref=e316]
+        - paragraph [ref=e317]: いま何を追いかけていて、どこで詰まっているか
+      - generic [ref=e318]:
+        - generic [ref=e319]:
+          - generic [ref=e320]: "13"
+          - generic [ref=e321]: 追跡中
+        - generic [ref=e322]:
+          - generic [ref=e323]: "1"
+          - generic [ref=e324]: 達成済み
+        - generic [ref=e325]:
+          - generic [ref=e326]: "11"
+          - generic [ref=e327]: 困りごと
+        - generic [ref=e328]:
+          - generic [ref=e329]: "1"
+          - generic [ref=e330]: 経緯ログ
+      - generic [ref=e331]:
+        - generic [ref=e332]:
+          - generic [ref=e333]:
+            - generic [ref=e334]: 🎯
+            - generic [ref=e335]: 目標リスト
+            - generic [ref=e336]: 14件
+          - generic [ref=e337]:
+            - button "個人での収益化・人気獲得 進行中 目標 3/11 困りごと 1 ブログ読者が14名に増え、人気獲得に向けた大きな一歩を踏み出した。" [ref=e338] [cursor=pointer]:
+              - generic [ref=e339]: 個人での収益化・人気獲得
+              - generic [ref=e340]:
+                - generic [ref=e341]: 進行中
+                - generic [ref=e342]: 目標
+                - generic [ref=e343]: 3/11
+                - generic [ref=e344]: 困りごと 1
+              - generic [ref=e345]: ブログ読者が14名に増え、人気獲得に向けた大きな一歩を踏み出した。
+            - button "はてなブログProでの閲覧数向上 進行中 目標 3/9 Pro加入後、ポメラネタに絞った発信で大幅なPV向上を達成。" [ref=e346] [cursor=pointer]:
+              - generic [ref=e347]: はてなブログProでの閲覧数向上
+              - generic [ref=e348]:
+                - generic [ref=e349]: 進行中
+                - generic [ref=e350]: 目標
+                - generic [ref=e351]: 3/9
+              - generic [ref=e352]: Pro加入後、ポメラネタに絞った発信で大幅なPV向上を達成。
+            - button "家族第一の父親 進行中 目標 3/7 今年は革命の年として、自分のための支出（服、ガジェット等）を断ち、家族のために動く。" [ref=e353] [cursor=pointer]:
+              - generic [ref=e354]: 家族第一の父親
+              - generic [ref=e355]:
+                - generic [ref=e356]: 進行中
+                - generic [ref=e357]: 目標
+                - generic [ref=e358]: 3/7
+              - generic [ref=e359]: 今年は革命の年として、自分のための支出（服、ガジェット等）を断ち、家族のために動く。
+            - button "WBC本戦の継続視聴 進行中 目標 3/7 盛り上がった日韓戦に続き、WBCの本戦を最後まで追いかけたい。" [ref=e360] [cursor=pointer]:
+              - generic [ref=e361]: WBC本戦の継続視聴
+              - generic [ref=e362]:
+                - generic [ref=e363]: 進行中
+                - generic [ref=e364]: 目標
+                - generic [ref=e365]: 3/7
+              - generic [ref=e366]: 盛り上がった日韓戦に続き、WBCの本戦を最後まで追いかけたい。
+            - button "自分の分身となるAIロボットの構築 進行中 目標 3/5 日記をナレッジグラフとして学習させ、自分の代わりになるロボットを作ることにロマンを感じている。" [ref=e367] [cursor=pointer]:
+              - generic [ref=e368]: 自分の分身となるAIロボットの構築
+              - generic [ref=e369]:
+                - generic [ref=e370]: 進行中
+                - generic [ref=e371]: 目標
+                - generic [ref=e372]: 3/5
+              - generic [ref=e373]: 日記をナレッジグラフとして学習させ、自分の代わりになるロボットを作ることにロマンを感じている。
+            - button "リアリティのあるモンスターデザイン 進行中 目標 3/5 困りごと 1 Draw Sessionsのようなリアリティを感じる絵を描きたい。鉛筆を寝かせる技法で一歩前進。" [ref=e374] [cursor=pointer]:
+              - generic [ref=e375]: リアリティのあるモンスターデザイン
+              - generic [ref=e376]:
+                - generic [ref=e377]: 進行中
+                - generic [ref=e378]: 目標
+                - generic [ref=e379]: 3/5
+                - generic [ref=e380]: 困りごと 1
+              - generic [ref=e381]: Draw Sessionsのようなリアリティを感じる絵を描きたい。鉛筆を寝かせる技法で一歩前進。
+            - button "Pomera活用本の執筆 進行中 目標 3/2 困りごと 1 ブログ記事をベースに構築。まずはポメラの活用術をブログで小出しにして見極める。" [ref=e382] [cursor=pointer]:
+              - generic [ref=e383]: Pomera活用本の執筆
+              - generic [ref=e384]:
+                - generic [ref=e385]: 進行中
+                - generic [ref=e386]: 目標
+                - generic [ref=e387]: 3/2
+                - generic [ref=e388]: 困りごと 1
+              - generic [ref=e389]: ブログ記事をベースに構築。まずはポメラの活用術をブログで小出しにして見極める。
+            - button "年内体重75kg切り 進行中 目標 3/1 困りごと 4 3/1時点で78.6kgを維持。週末のカロリー摂取があったがキープを目指す。" [ref=e390] [cursor=pointer]:
+              - generic [ref=e391]: 年内体重75kg切り
+              - generic [ref=e392]:
+                - generic [ref=e393]: 進行中
+                - generic [ref=e394]: 目標
+                - generic [ref=e395]: 3/1
+                - generic [ref=e396]: 困りごと 4
+              - generic [ref=e397]: 3/1時点で78.6kgを維持。週末のカロリー摂取があったがキープを目指す。
+            - button "城山公園へのピクニック 保留 目標 3/1 困りごと 1 3月に予定していたが、家族の体調によりこの土日は断念" [ref=e398] [cursor=pointer]:
+              - generic [ref=e399]: 城山公園へのピクニック
+              - generic [ref=e400]:
+                - generic [ref=e401]: 保留
+                - generic [ref=e402]: 目標
+                - generic [ref=e403]: 3/1
+                - generic [ref=e404]: 困りごと 1
+              - generic [ref=e405]: 3月に予定していたが、家族の体調によりこの土日は断念
+            - button "ポメラユーザーを1人創出する 進行中 目標 2/28 具体的なアプローチは模索中だが、ブログでの発信継続を軸に据える。" [ref=e406] [cursor=pointer]:
+              - generic [ref=e407]: ポメラユーザーを1人創出する
+              - generic [ref=e408]:
+                - generic [ref=e409]: 進行中
+                - generic [ref=e410]: 目標
+                - generic [ref=e411]: 2/28
+              - generic [ref=e412]: 具体的なアプローチは模索中だが、ブログでの発信継続を軸に据える。
+            - button "ストックオプションで1億円を目指す 進行中 目標 2/27 CTOなどの高い役職にこだわらず、評価額100億の1%相当の利益を堅実に狙う" [ref=e413] [cursor=pointer]:
+              - generic [ref=e414]: ストックオプションで1億円を目指す
+              - generic [ref=e415]:
+                - generic [ref=e416]: 進行中
+                - generic [ref=e417]: 目標
+                - generic [ref=e418]: 2/27
+              - generic [ref=e419]: CTOなどの高い役職にこだわらず、評価額100億の1%相当の利益を堅実に狙う
+            - button "キングジムとのコラボレーション 進行中 目標 2/26 ポメラ駆動の発信を通じて知名度を上げ、メーカーであるキングジムとの公式なコラボレーションを実現する。" [ref=e420] [cursor=pointer]:
+              - generic [ref=e421]: キングジムとのコラボレーション
+              - generic [ref=e422]:
+                - generic [ref=e423]: 進行中
+                - generic [ref=e424]: 目標
+                - generic [ref=e425]: 2/26
+              - generic [ref=e426]: ポメラ駆動の発信を通じて知名度を上げ、メーカーであるキングジムとの公式なコラボレーションを実現する。
+            - button "毎月の貯金 進行中 目標 2/16 困りごと 2 月10〜20万の貯金を目指しているが、税金等の支出で不安定。" [ref=e427] [cursor=pointer]:
+              - generic [ref=e428]: 毎月の貯金
+              - generic [ref=e429]:
+                - generic [ref=e430]: 進行中
+                - generic [ref=e431]: 目標
+                - generic [ref=e432]: 2/16
+                - generic [ref=e433]: 困りごと 2
+              - generic [ref=e434]: 月10〜20万の貯金を目指しているが、税金等の支出で不安定。
+            - button "体重79kg台への到達 達成 目標 2/21 困りごと 1 79.7kgに到達。目標達成。" [ref=e435] [cursor=pointer]:
+              - generic [ref=e436]: 体重79kg台への到達
+              - generic [ref=e437]:
+                - generic [ref=e438]: 達成
+                - generic [ref=e439]: 目標
+                - generic [ref=e440]: 2/21
+                - generic [ref=e441]: 困りごと 1
+              - generic [ref=e442]: 79.7kgに到達。目標達成。
+        - generic [ref=e443]:
+          - generic [ref=e444]:
+            - generic [ref=e445]: 🧭
+            - generic [ref=e446]: 個人での収益化・人気獲得
+            - generic [ref=e447]: 目標
+          - generic [ref=e449]:
+            - generic [ref=e450]:
+              - generic [ref=e451]:
+                - generic [ref=e452]: 最新ステータス
+                - generic [ref=e453]:
+                  - generic [ref=e454]: 進行中
+                  - generic [ref=e455]: 3/11
+                  - generic [ref=e456]: shared
+                - generic [ref=e457]: ブログ読者が14名に増え、人気獲得に向けた大きな一歩を踏み出した。
+              - generic [ref=e458]: 経緯タイムライン
+              - generic [ref=e460]: 経緯ログはまだありません。
+            - generic [ref=e461]:
+              - generic [ref=e462]: 困っていること
+              - generic [ref=e464]:
+                - generic [ref=e465]: 制作時間の確保困難
+                - generic [ref=e466]: 5時間程度の高品質な描画を行うためのまとまった時間を確保することが難しい。
+              - generic [ref=e467]: 関連する情報
+              - generic [ref=e468]:
+                - generic [ref=e469]:
+                  - generic [ref=e470]: ブログ成長への喜び
+                  - generic [ref=e471]: 成功体験が継続のモチベーションになる
+                - generic [ref=e472]:
+                  - generic [ref=e473]: ブログ執筆自動化（AI活用）
+                  - generic [ref=e474]: 実現手段のアイデア

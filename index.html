@@ -5,7 +5,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Antigravity Advisor</title>
-  <script src="https://d3js.org/d3.v7.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -264,6 +263,319 @@
       border-radius: 6px;
     }
 
+    /* --- Inner Map --- */
+    .mind-overview {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .mind-lead {
+      font-size: 15px;
+      line-height: 1.8;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .mind-focus-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mind-focus-tile {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 12px;
+      min-width: 0;
+    }
+
+    .mind-focus-label {
+      color: var(--text-dim);
+      font-size: 10px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .mind-focus-text {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .mind-question {
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .need-panel {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .need-row {
+      margin-bottom: 13px;
+    }
+
+    .need-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .need-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .need-status {
+      color: var(--text-dim);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .need-track {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+
+    .need-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+    }
+
+    .need-desc {
+      color: var(--text-dim);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .mind-emotions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .emotion-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .emotion-chip.positive {
+      background: rgba(34, 197, 94, 0.12);
+      color: #22c55e;
+    }
+
+    .emotion-chip.negative {
+      background: rgba(239, 68, 68, 0.12);
+      color: #ef4444;
+    }
+
+    .value-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .value-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .value-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .value-label {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .value-cue {
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .value-score {
+      color: var(--text-dim);
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 999px;
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+
+    .value-bar {
+      grid-column: 1 / -1;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .value-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #a78bfa, #38bdf8);
+      border-radius: 999px;
+    }
+
+    .value-shift-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .value-shift-item {
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .value-shift-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .value-shift-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .value-shift-category {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .value-shift-direction {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+    }
+
+    .value-shift-direction.up {
+      background: rgba(34, 197, 94, 0.12);
+      color: #22c55e;
+    }
+
+    .value-shift-direction.down {
+      background: rgba(251, 191, 36, 0.12);
+      color: #fbbf24;
+    }
+
+    .value-shift-summary {
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.65;
+      margin-bottom: 10px;
+    }
+
+    .value-shift-examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .value-shift-example {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-dim);
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .value-shift-question {
+      padding: 10px 12px;
+      border-left: 2px solid rgba(167, 139, 250, 0.6);
+      background: rgba(167, 139, 250, 0.06);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .value-shift-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      color: var(--text-dim);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .woop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .woop-step {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .woop-label {
+      color: var(--accent-primary);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .woop-text {
+      color: var(--text-main);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
     /* --- Gravity Map --- */
     .gravity-item {
       margin-bottom: 20px;
@@ -464,68 +776,6 @@
       line-height: 1.5;
     }
 
-    /* --- Emotion Flow --- */
-    .emotion-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.02);
-      border-radius: 8px;
-    }
-
-    .emotion-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .emotion-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .emotion-dot.positive {
-      background: var(--energy-green);
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
-    }
-
-    .emotion-dot.negative {
-      background: var(--gravity-red);
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
-    }
-
-    .emotion-dot.neutral {
-      background: var(--accent-warning);
-      box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
-    }
-
-    .emotion-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .emotion-name {
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 2px;
-    }
-
-    .emotion-context {
-      font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    .emotion-score {
-      font-size: 12px;
-      font-weight: 700;
-      font-family: 'Inter', monospace;
-      min-width: 36px;
-      text-align: right;
-    }
-
     /* --- 確定予定セクション --- */
     .schedule-strip {
       display: flex;
@@ -591,147 +841,6 @@
       color: var(--text-dim);
       padding: 6px 0;
     }
-
-
-
-    /* --- ブログ素材提案 --- */
-
-    .blog-seed-item {
-      padding: 16px;
-      margin-bottom: 12px;
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      transition: border-color 0.2s;
-    }
-
-    .blog-seed-item:hover {
-      border-color: var(--accent);
-    }
-
-    .blog-seed-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .blog-seed-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .blog-seed-title {
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1.4;
-      flex: 1;
-    }
-
-    .blog-seed-theme {
-      font-size: 10px;
-      color: var(--accent);
-      background: rgba(99, 102, 241, 0.1);
-      padding: 2px 8px;
-      border-radius: 10px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .blog-seed-sources {
-      margin-bottom: 10px;
-    }
-
-    .blog-seed-sources-label {
-      font-size: 10px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 4px;
-    }
-
-    .blog-seed-source-tag {
-      display: inline-block;
-      font-size: 11px;
-      color: var(--text-secondary);
-      background: rgba(148, 163, 184, 0.1);
-      padding: 2px 8px;
-      border-radius: 6px;
-      margin: 2px 4px 2px 0;
-    }
-
-    .blog-seed-outline {
-      font-size: 12px;
-      color: var(--text-secondary);
-      line-height: 1.6;
-      margin-bottom: 10px;
-      padding: 10px 12px;
-      background: rgba(148, 163, 184, 0.05);
-      border-radius: 8px;
-      border-left: 3px solid var(--border-color);
-    }
-
-    .blog-seed-outline-step {
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
-      margin-bottom: 3px;
-    }
-
-    .blog-seed-outline-step:last-child {
-      margin-bottom: 0;
-    }
-
-    .blog-seed-step-num {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--accent);
-      min-width: 16px;
-    }
-
-    .blog-seed-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .blog-seed-readiness {
-      display: inline-block;
-      font-size: 10px;
-      padding: 3px 10px;
-      border-radius: 8px;
-      font-weight: 600;
-    }
-
-    .readiness-high {
-      background: rgba(34, 197, 94, 0.15);
-      color: #22c55e;
-    }
-
-    .readiness-med {
-      background: rgba(251, 191, 36, 0.15);
-      color: #fbbf24;
-    }
-
-    .readiness-low {
-      background: rgba(148, 163, 184, 0.15);
-      color: #94a3b8;
-    }
-
-    .blog-seed-action {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-style: italic;
-    }
-
-    /* --- Graph View --- */
-    #graph-view {
-      display: none;
-      height: calc(100vh - 64px);
-      position: relative;
-    }
-
     /* --- Chat View --- */
     #chat-view {
       display: none;
@@ -972,14 +1081,239 @@
       transform: none;
     }
 
+    /* --- Goal Journey View --- */
+    .goal-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
 
-    #graph-container {
-      width: 100%;
-      height: 100%;
-      background: var(--card-bg);
-      border-radius: 20px;
+    .goal-summary-tile {
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border-color);
-      overflow: hidden;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .goal-summary-value {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .goal-summary-label {
+      color: var(--text-dim);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .goal-workspace {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .goal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100vh - 260px);
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .goal-list-item {
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 14px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+      font-family: inherit;
+    }
+
+    .goal-list-item:hover,
+    .goal-list-item.active {
+      background: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .goal-list-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .goal-list-meta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .goal-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.2;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+    }
+
+    .goal-chip.status-achieved {
+      background: rgba(34, 197, 94, 0.14);
+      color: #22c55e;
+    }
+
+    .goal-chip.status-active {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+    }
+
+    .goal-chip.status-paused {
+      background: rgba(251, 191, 36, 0.14);
+      color: #fbbf24;
+    }
+
+    .goal-detail-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .goal-state-box {
+      border-left: 3px solid var(--accent-primary);
+      padding-left: 14px;
+      margin-bottom: 18px;
+    }
+
+    .goal-state-title {
+      color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .goal-state-text {
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .goal-section-title {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      margin: 18px 0 10px;
+    }
+
+    .goal-timeline {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-left: 18px;
+    }
+
+    .goal-timeline::before {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 4px;
+      bottom: 4px;
+      width: 1px;
+      background: rgba(148, 163, 184, 0.25);
+    }
+
+    .goal-timeline-item {
+      position: relative;
+      padding: 0 0 2px 8px;
+    }
+
+    .goal-timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -17px;
+      top: 6px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12);
+    }
+
+    .goal-timeline-date {
+      color: var(--accent-primary);
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .goal-timeline-content {
+      color: var(--text-main);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .goal-timeline-state {
+      color: var(--text-dim);
+      font-size: 11px;
+      line-height: 1.6;
+      margin-top: 2px;
+    }
+
+    .goal-side-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .goal-side-item {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .goal-side-item.blocker {
+      border-color: rgba(239, 68, 68, 0.18);
+      background: rgba(239, 68, 68, 0.04);
+    }
+
+    .goal-side-label {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 4px;
+    }
+
+    .goal-side-detail {
+      color: var(--text-dim);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .goal-empty {
+      color: var(--text-dim);
+      font-size: 12px;
+      line-height: 1.7;
+      padding: 16px;
+      text-align: center;
+      border: 1px dashed rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
     }
 
     /* --- Loading / Empty States --- */
@@ -1019,6 +1353,12 @@
       display: flex;
       justify-content: space-around;
       align-items: center;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .mobile-nav-inner::-webkit-scrollbar {
+      display: none;
     }
 
     .mobile-nav-item {
@@ -1036,6 +1376,7 @@
       border: none;
       background: none;
       -webkit-tap-highlight-color: transparent;
+      flex: 0 0 auto;
     }
 
     .mobile-nav-item .mobile-nav-icon {
@@ -1054,6 +1395,21 @@
     @media (max-width: 1100px) {
       .dashboard-grid {
         grid-template-columns: 1fr;
+      }
+
+      .mind-overview,
+      .mind-focus-grid,
+      .woop-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .goal-workspace,
+      .goal-detail-main {
+        grid-template-columns: 1fr;
+      }
+
+      .goal-list {
+        max-height: none;
       }
     }
 
@@ -1125,6 +1481,27 @@
         border-radius: 12px;
       }
 
+      .goal-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .goal-summary-tile {
+        padding: 12px;
+      }
+
+      .goal-summary-value {
+        font-size: 21px;
+      }
+
+      .goal-list-item {
+        padding: 12px;
+      }
+
+      .goal-detail-main {
+        gap: 12px;
+      }
+
       .card-header {
         margin-bottom: 14px;
       }
@@ -1178,53 +1555,6 @@
         font-size: 11px;
       }
 
-      /* 感情の流れ */
-      .emotion-item {
-        gap: 8px;
-        padding: 8px 10px;
-      }
-
-      .emotion-name {
-        font-size: 12px;
-      }
-
-      .emotion-context {
-        font-size: 10px;
-      }
-
-      .emotion-score {
-        font-size: 11px;
-      }
-
-      /* ブログ素材 */
-      .blog-seed-item {
-        padding: 14px;
-      }
-
-      .blog-seed-header {
-        flex-direction: column;
-        gap: 4px;
-      }
-
-      .blog-seed-title {
-        font-size: 13px;
-      }
-
-      .blog-seed-theme {
-        align-self: flex-start;
-      }
-
-      .blog-seed-outline {
-        padding: 8px 10px;
-        font-size: 11px;
-      }
-
-      .blog-seed-footer {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
-      }
-
       /* ファミリー */
       .family-header h2 {
         font-size: 18px;
@@ -1245,11 +1575,6 @@
 
       .family-todo-item {
         font-size: 12px;
-      }
-
-      /* グラフビュー */
-      #graph-container {
-        height: 300px;
       }
 
       /* データ更新ビュー */
@@ -1288,13 +1613,6 @@
         display: none;
       }
 
-      .blog-seed-outline-step {
-        font-size: 11px;
-      }
-
-      .blog-seed-source-tag {
-        font-size: 10px;
-      }
     }
 
     /* --- Scrollbar --- */
@@ -1324,6 +1642,10 @@
         <span class="mobile-nav-icon">🏠</span>
         <span>ホーム</span>
       </button>
+      <button class="mobile-nav-item" onclick="mobileSwitch('goals')">
+        <span class="mobile-nav-icon">🎯</span>
+        <span>目標</span>
+      </button>
       <button class="mobile-nav-item" onclick="mobileSwitch('knowbe')">
         <span class="mobile-nav-icon">💼</span>
         <span>Knowbe</span>
@@ -1333,14 +1655,6 @@
         <span>Saiteki</span>
       </button>
 
-      <button class="mobile-nav-item" onclick="mobileSwitch('graph')">
-        <span class="mobile-nav-icon">🕸️</span>
-        <span>グラフ</span>
-      </button>
-      <button class="mobile-nav-item" onclick="mobileSwitch('finance')">
-        <span class="mobile-nav-icon">💴</span>
-        <span>家計</span>
-      </button>
     </div>
   </nav>
   <div id="app">
@@ -1356,6 +1670,11 @@
               <span>🏠</span> ダッシュボード
             </div>
           </li>
+          <li>
+            <div class="nav-link" onclick="switchView('goals')">
+              <span>🎯</span> 目標と経緯
+            </div>
+          </li>
           <li style="margin-top: 12px;">
             <div
               style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); padding: 0 16px; margin-bottom: 4px;">
@@ -1369,21 +1688,6 @@
           <li>
             <div class="nav-link" onclick="switchView('saiteki')">
               <span>🤖</span> Saiteki
-            </div>
-          </li>
-          <li style="margin-top: 12px;">
-            <div
-              style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); padding: 0 16px; margin-bottom: 4px;">
-              その他</div>
-          </li>
-          <li>
-            <div class="nav-link" onclick="switchView('graph')">
-              <span>🕸️</span> ナレッジグラフ
-            </div>
-          </li>
-          <li>
-            <div class="nav-link" onclick="switchView('finance')">
-              <span>💴</span> 家計
             </div>
           </li>
           <li>
@@ -1431,24 +1735,52 @@
           <div id="coach-comment">分析データを読み込んでいます...</div>
         </div>
 
-        <!-- 停滞目標チェックイン: 2日以上更新なしの進行中目標 -->
-        <div class="dash-card" id="stalled-goals-card"
-          style="display:none; margin-bottom: 8px; border-color: rgba(251, 191, 36, 0.3); background: rgba(251, 191, 36, 0.05);">
-          <div class="card-header">
-            <div class="card-icon" style="background: rgba(251, 191, 36, 0.15); color: #fbbf24;">🎯</div>
-            <div class="card-title">追いかけ中の目標</div>
-            <div class="card-count" id="stalled-goals-count"></div>
-          </div>
-          <div style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">最近日記に登場していない目標です。進捗はどうですか？</div>
-          <div id="stalled-goals-list"></div>
-        </div>
-
         <div class="dashboard-grid">
+          <!-- 心の現在地 -->
+          <div class="dash-card full-width">
+            <div class="card-header">
+              <div class="card-icon" style="background: rgba(56, 189, 248, 0.1); color: #38bdf8;">🪞</div>
+              <div class="card-title">心の現在地</div>
+              <div class="card-count">整理版</div>
+            </div>
+            <div id="mind-state-body"></div>
+          </div>
+
+          <!-- 最近前に出てきたテーマ -->
+          <div class="dash-card full-width" id="value-shift-card" style="display:none;">
+            <div class="card-header">
+              <div class="card-icon" style="background: rgba(167, 139, 250, 0.1); color: #a78bfa;">🫧</div>
+              <div class="card-title">最近前に出てきたテーマ</div>
+              <div class="card-count" id="value-shift-count"></div>
+            </div>
+            <div class="value-shift-list" id="value-shift-list"></div>
+          </div>
+
+          <!-- 価値コンパス -->
+          <div class="dash-card">
+            <div class="card-header">
+              <div class="card-icon" style="background: rgba(167, 139, 250, 0.1); color: #a78bfa;">🧭</div>
+              <div class="card-title">価値コンパス</div>
+              <div class="card-count" id="values-count"></div>
+            </div>
+            <div class="value-list" id="values-compass-list"></div>
+          </div>
+
+          <!-- 今日のWOOP -->
+          <div class="dash-card">
+            <div class="card-header">
+              <div class="card-icon" style="background: rgba(251, 191, 36, 0.1); color: #fbbf24;">🧩</div>
+              <div class="card-title">今日のWOOP</div>
+              <div class="card-count">実行用</div>
+            </div>
+            <div id="woop-list"></div>
+          </div>
+
           <!-- 重力マップ -->
           <div class="dash-card">
             <div class="card-header">
-              <div class="card-icon" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">🪨</div>
-              <div class="card-title">重力マップ</div>
+              <div class="card-icon" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">🧭</div>
+              <div class="card-title">いま引っかかっていること</div>
               <div class="card-count" id="gravity-count"></div>
             </div>
             <div id="gravity-map-list"></div>
@@ -1457,128 +1789,50 @@
           <!-- 重力軽減アクション -->
           <div class="dash-card">
             <div class="card-header">
-              <div class="card-icon" style="background: rgba(34, 197, 94, 0.1); color: #22c55e;">🚀</div>
-              <div class="card-title">重力軽減アクション</div>
+              <div class="card-icon" style="background: rgba(34, 197, 94, 0.1); color: #22c55e;">✅</div>
+              <div class="card-title">次に試す一歩</div>
               <div class="card-count" id="action-count"></div>
             </div>
             <div id="action-list"></div>
           </div>
 
           <!-- 知見 -->
-          <div class="dash-card">
+          <div class="dash-card full-width">
             <div class="card-header">
               <div class="card-icon" style="background: rgba(129, 140, 248, 0.1); color: #818cf8;">💡</div>
               <div class="card-title">知見</div>
             </div>
             <div id="insights-list"></div>
           </div>
-
-          <!-- 感情の流れ -->
-          <div class="dash-card">
-            <div class="card-header">
-              <div class="card-icon" style="background: rgba(244, 114, 182, 0.1); color: #f472b6;">💭</div>
-              <div class="card-title">感情の流れ</div>
-            </div>
-            <div id="emotion-list"></div>
-          </div>
-
-          <!-- ブログ素材提案 -->
-          <div class="dash-card">
-            <div class="card-header">
-              <div class="card-icon" style="background: rgba(251, 191, 36, 0.1); color: #fbbf24;">✍️</div>
-              <div class="card-title">ブログ素材</div>
-              <div class="card-count" id="blog-count"></div>
-            </div>
-            <!-- タブ -->
-            <div style="display: flex; gap: 6px; margin-bottom: 12px;">
-              <button id="tab-blog-ideas" onclick="switchBlogTab('ideas')" style="
-                flex: 1; padding: 6px 0; border-radius: 8px; border: 1px solid rgba(251,191,36,0.4);
-                background: rgba(251,191,36,0.15); color: #fbbf24; font-size: 12px;
-                font-weight: 600; cursor: pointer; transition: all 0.2s;
-              ">📝 ブログネタ</button>
-              <button id="tab-blog-seeds" onclick="switchBlogTab('seeds')" style="
-                flex: 1; padding: 6px 0; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
-                background: transparent; color: var(--muted); font-size: 12px;
-                font-weight: 600; cursor: pointer; transition: all 0.2s;
-              ">📚 小説のタネ</button>
-            </div>
-            <div id="blog-ideas-list"></div>
-            <div id="blog-seeds-list" style="display:none;"></div>
-          </div>
         </div>
       </div>
 
-      <!-- 家計ダッシュボードビュー -->
-      <div id="finance-view" style="display:none;" class="dashboard-container">
+      <!-- 目標と経緯ビュー -->
+      <div id="goals-view" style="display:none;" class="dashboard-container">
         <div class="header-section">
-          <h1>💴 家計ダッシュボード</h1>
-          <p class="date-text" id="finance-updated-at">finance_report.json を読み込み中...</p>
-        </div>
-        <!-- KPIサマリー -->
-        <div id="finance-kpi-row"
-          style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:28px;">
-        </div>
-        <!-- AIアドバイス -->
-        <div class="dash-card" style="margin-bottom:20px;">
-          <div class="card-header">
-            <div class="card-icon" style="background:rgba(251,191,36,0.1);color:#fbbf24;">💡</div>
-            <div class="card-title">家計アドバイス</div>
-          </div>
-          <div id="finance-advice">
-            <p style="color:var(--text-dim);font-size:13px;text-align:center;padding:24px 0;">
-              分析スクリプトを実行するとAIアドバイスが表示されます。</p>
-          </div>
-        </div>
-        <!-- カード別請求明細 -->
-        <div class="dash-card" style="margin-bottom:20px;">
-          <div class="card-header">
-            <div class="card-icon" style="background:rgba(56,189,248,0.1);color:#38bdf8;">💳</div>
-            <div class="card-title">カード別請求明細</div>
-          </div>
-          <div id="finance-cc-tabs" style="display:flex;gap:6px;margin-bottom:14px;"></div>
-          <div id="finance-cc-body">
-            <p style="color:var(--text-dim);font-size:13px;text-align:center;padding:24px 0;">日記にクレカ請求額を記載すると自動で反映されます。
-            </p>
-          </div>
-        </div>
-        <!-- 現金・その他の支出 -->
-        <div class="dash-card" style="margin-bottom:20px;">
-          <div class="card-header">
-            <div class="card-icon" style="background:rgba(248,113,113,0.1);color:#f87171;">💵</div>
-            <div class="card-title">現金・その他の支出</div>
-          </div>
-          <div id="finance-cash">
-            <p style="color:var(--text-dim);font-size:13px;text-align:center;padding:24px 0;">日記に現金支出を記録すると自動で反映されます。
-            </p>
-          </div>
-        </div>
-        <!-- ライフイベント予測タイムライン -->
-        <div class="dash-card" style="margin-bottom:20px;">
-          <div class="card-header">
-            <div class="card-icon" style="background:rgba(129,140,248,0.1);color:#818cf8;">🔮</div>
-            <div class="card-title">ライフイベント予測タイムライン</div>
-          </div>
-          <div id="finance-timeline">
-            <p style="color:var(--text-dim);font-size:13px;text-align:center;padding:24px 0;">分析スクリプトを実行すると予測が表示されます。
-            </p>
-          </div>
+          <h1>🎯 目標と経緯</h1>
+          <p class="date-text">いま何を追いかけていて、どこで詰まっているか</p>
         </div>
 
-        <!-- 収支内訳 & クレカカレンダー -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+        <div class="goal-summary-grid" id="goal-summary-grid"></div>
+
+        <div class="goal-workspace">
           <div class="dash-card">
             <div class="card-header">
-              <div class="card-icon" style="background:rgba(96,165,250,0.1);color:#60a5fa;">📊</div>
-              <div class="card-title">月次収支内訳</div>
+              <div class="card-icon" style="background: rgba(56,189,248,0.1); color: #38bdf8;">🎯</div>
+              <div class="card-title">目標リスト</div>
+              <div class="card-count" id="goal-list-count"></div>
             </div>
-            <div id="finance-breakdown"></div>
+            <div class="goal-list" id="goal-list"></div>
           </div>
+
           <div class="dash-card">
             <div class="card-header">
-              <div class="card-icon" style="background:rgba(251,191,36,0.1);color:#fbbf24;">📅</div>
-              <div class="card-title">クレカ引落カレンダー</div>
+              <div class="card-icon" style="background: rgba(34,197,94,0.1); color: #22c55e;">🧭</div>
+              <div class="card-title" id="goal-detail-title">目標の詳細</div>
+              <div class="card-count" id="goal-detail-type"></div>
             </div>
-            <div id="finance-credit"></div>
+            <div id="goal-detail"></div>
           </div>
         </div>
       </div>
@@ -1651,11 +1905,6 @@
         </div>
       </div>
 
-      <div id="graph-view">
-        <div id="graph-container">
-          <svg id="graph-svg"></svg>
-        </div>
-      </div>
     </main>
   </div>
 
@@ -1698,7 +1947,7 @@
 
 
     // ── ビュー切り替え ──
-    const ALL_VIEWS = ['advisor', 'knowbe', 'saiteki', 'graph', 'finance', 'chat'];
+    const ALL_VIEWS = ['advisor', 'goals', 'knowbe', 'saiteki', 'chat'];
 
     // チャット関連の状態
     const CHAT_CF_URL = 'https://asia-northeast1-pomeradriven.cloudfunctions.net/chat-knowledge';
@@ -1727,10 +1976,9 @@
 
       syncMobileNav(view);
 
-      if (view === 'graph') renderGraph();
+      if (view === 'goals') renderGoalsView();
       if (view === 'knowbe') renderWorkView('knowbe');
       if (view === 'saiteki') renderWorkView('saiteki');
-      if (view === 'finance') renderFinanceView();
 
       const main = document.querySelector('main');
       if (main) main.scrollTop = 0;
@@ -1754,10 +2002,9 @@
       syncMobileNav(view);
       syncSidebarNav(view);
 
-      if (view === 'graph') renderGraph();
+      if (view === 'goals') renderGoalsView();
       if (view === 'knowbe') renderWorkView('knowbe');
       if (view === 'saiteki') renderWorkView('saiteki');
-      if (view === 'finance') renderFinanceView();
 
       const main = document.querySelector('main');
       if (main) main.scrollTop = 0;
@@ -1882,7 +2129,7 @@
 
     function syncMobileNav(view) {
       document.querySelectorAll('.mobile-nav-item').forEach(el => el.classList.remove('active'));
-      const viewMap = { 'advisor': 0, 'knowbe': 1, 'saiteki': 2, 'graph': 3, 'finance': 4 };
+      const viewMap = { 'advisor': 0, 'goals': 1, 'knowbe': 2, 'saiteki': 3 };
       const idx = viewMap[view];
       if (idx !== undefined) {
         const items = document.querySelectorAll('.mobile-nav-item');
@@ -1893,7 +2140,7 @@
     function syncSidebarNav(view) {
       document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
       const navLinks = document.querySelectorAll('.nav-link');
-      const viewMap = { 'advisor': 0, 'knowbe': 1, 'saiteki': 2, 'graph': 3, 'finance': 4 };
+      const viewMap = { 'advisor': 0, 'goals': 1, 'knowbe': 2, 'saiteki': 3, 'chat': 4 };
       const idx = viewMap[view];
       if (idx !== undefined && navLinks[idx]) navLinks[idx].classList.add('active');
     }
@@ -1978,6 +2225,12 @@
         document.getElementById('coach-comment').innerHTML = marked.parse(data.coach_comment);
       }
 
+      // 心の現在地
+      renderMindMirror(data);
+
+      // 最近前に出てきたテーマ
+      renderValueShiftTopics(data.value_shift_topics || []);
+
       // 重力マップ
       renderGravityMap(data.gravity_map || []);
 
@@ -1987,18 +2240,8 @@
       // 知見
       renderInsights(data.insights || []);
 
-      // 感情の流れ
-      renderEmotions(data.emotion_flow || []);
-
       // 確定予定
       renderSchedule(data.upcoming_schedule || []);
-
-      // ブログ素材
-      renderBlogSeeds(data.blog_seeds || []);
-      renderBlogIdeas(data.blog_ideas || []);
-
-      // 停滞目標チェックイン
-      renderStalledGoals();
 
       // メタデータ
       if (GRAPH_DATA.metadata) {
@@ -2011,141 +2254,341 @@
 
     }
 
-    // ── 停滞目標チェックイン ──
-    function getStalledGoals(thresholdDays = 2) {
-      const now = new Date();
-      const nodes = (GRAPH_DATA && GRAPH_DATA.nodes) ? GRAPH_DATA.nodes : [];
-      return nodes
-        .filter(n => {
-          if (n.type !== '目標') return false;
-          if (n.status === '達成') return false;
-          const lastSeen = new Date(n.last_seen || n.first_seen);
-          if (isNaN(lastSeen)) return false;
-          const dayDiff = (now - lastSeen) / (1000 * 60 * 60 * 24);
-          return dayDiff >= thresholdDays;
-        })
-        .sort((a, b) => new Date(a.last_seen) - new Date(b.last_seen));
-    }
-
-    function renderStalledGoals() {
-      const goals = getStalledGoals();
-      const card = document.getElementById('stalled-goals-card');
-      const list = document.getElementById('stalled-goals-list');
-      const countEl = document.getElementById('stalled-goals-count');
-
-      if (!goals.length) {
-        card.style.display = 'none';
-        return;
-      }
-
-      card.style.display = 'block';
-      countEl.textContent = `${goals.length}件`;
-
-      list.innerHTML = goals.map(g => {
-        const lastSeen = new Date(g.last_seen || g.first_seen);
-        const now = new Date();
-        const dayDiff = Math.floor((now - lastSeen) / (1000 * 60 * 60 * 24));
-        const statusLabel = g.status || '進行中';
-        const statusColor = g.status === '達成' ? '#22c55e' : g.status === '中止' ? '#ef4444' : '#fbbf24';
-
-        return `
-          <div style="
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(251,191,36,0.2);
-            border-radius: 10px;
-            padding: 14px 16px;
-            margin-bottom: 10px;
-            display: flex;
-            gap: 14px;
-            align-items: flex-start;
-          ">
-            <div style="font-size: 22px; padding-top: 2px;">🎯</div>
-            <div style="flex: 1; min-width: 0;">
-              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
-                <span style="font-weight: 600; font-size: 14px; color: var(--text-primary);">${g.label}</span>
-                <span style="font-size: 11px; background: rgba(251,191,36,0.15); color: ${statusColor}; border-radius: 4px; padding: 2px 6px;">${statusLabel}</span>
-                <span style="font-size: 11px; color: var(--muted);">⏱ ${dayDiff}日前に言及</span>
-              </div>
-              ${g.detail ? `<div style="font-size: 12px; color: var(--muted); line-height: 1.6;">${g.detail}</div>` : ''}
-            </div>
-          </div>`;
-      }).join('');
-    }
-
     function renderEmptyStates() {
-      ['gravity-map-list', 'action-list', 'insights-list', 'emotion-list', 'blog-ideas-list', 'blog-seeds-list'].forEach(id => {
-        document.getElementById(id).innerHTML = `
+      ['mind-state-body', 'values-compass-list', 'woop-list', 'gravity-map-list', 'action-list', 'insights-list'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = `
           <div class="empty-state">
             <div class="empty-state-icon">📝</div>
             <div class="empty-state-text">データなし</div>
           </div>`;
       });
+      const valueShiftCard = document.getElementById('value-shift-card');
+      if (valueShiftCard) valueShiftCard.style.display = 'none';
       document.getElementById('schedule-strip').innerHTML = '<div class="schedule-none">確定予定なし</div>';
+    }
+
+    function collectText(value, depth = 0) {
+      if (value == null || depth > 5) return '';
+      if (typeof value === 'string' || typeof value === 'number') return String(value);
+      if (Array.isArray(value)) return value.map(item => collectText(item, depth + 1)).join('。');
+      if (typeof value === 'object') return Object.values(value).map(item => collectText(item, depth + 1)).join('。');
+      return '';
+    }
+
+    function getRecentGraphText() {
+      const nodes = (GRAPH_DATA && GRAPH_DATA.nodes) ? GRAPH_DATA.nodes : [];
+      return nodes
+        .slice()
+        .sort((a, b) => String(b.last_seen || b.date || '').localeCompare(String(a.last_seen || a.date || '')))
+        .slice(0, 80)
+        .map(n => [n.label, n.detail, n.current_state, n.status, n.type].filter(Boolean).join(' '))
+        .join('。');
+    }
+
+    function countKeywordMatches(text, keywords) {
+      const source = String(text || '').toLowerCase();
+      return keywords.reduce((sum, keyword) => {
+        const target = String(keyword).toLowerCase();
+        if (!target) return sum;
+        return sum + source.split(target).length - 1;
+      }, 0);
+    }
+
+    function findCue(text, keywords, fallback) {
+      const sentences = String(text || '')
+        .split(/[。\n]/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      const cue = sentences.find(sentence => keywords.some(keyword => sentence.includes(keyword)));
+      return truncateText(cue || fallback, 86);
+    }
+
+    function truncateText(value, max = 90) {
+      const text = String(value || '').replace(/\s+/g, ' ').trim();
+      if (text.length <= max) return text;
+      return text.slice(0, max - 1) + '…';
+    }
+
+    function getCuratedGravity(items, limit = 3) {
+      return (items || [])
+        .filter(item => {
+          const constraints = item && (item.constraints || item.challenges || []);
+          return item && (item.task || item.net_assessment || constraints.length || (item.energy_sources || []).length);
+        })
+        .sort((a, b) => {
+          const severityScore = item => (item.constraints || item.challenges || []).reduce((sum, c) => {
+            if (c.severity === '高') return sum + 3;
+            if (c.severity === '中') return sum + 2;
+            return sum + 1;
+          }, 0);
+          return severityScore(b) - severityScore(a);
+        })
+        .slice(0, limit);
+    }
+
+    function buildReflectionModel(data) {
+      const analysisText = collectText(data);
+      const graphText = getRecentGraphText();
+      const allText = `${analysisText}。${graphText}`;
+      const gravityItems = getCuratedGravity(data.gravity_map || [], 3);
+      const focus = gravityItems[0] || {};
+      const constraints = focus.constraints || focus.challenges || [];
+      const energies = focus.energy_sources || [];
+      const action = (data.antigravity_actions || []).find(item => item && item.action) || {};
+      const emotions = (data.emotion_flow || [])
+        .filter(item => item && item.emotion)
+        .sort((a, b) => Math.abs(Number(b.sentiment || 0)) - Math.abs(Number(a.sentiment || 0)))
+        .slice(0, 3);
+
+      const valueDefs = [
+        { label: '家族・つながり', icon: '🏠', keywords: ['家族', '妻', '沙也香', '蒼馬', '父親', '一緒', '相談', '共有', 'チーム', 'メンバー'], fallback: '誰かと一緒に進めるほど軽くなるテーマが見えます。' },
+        { label: '創作・表現', icon: '✍️', keywords: ['ブログ', 'ポメラ', 'YouTube', '発信', '執筆', '小説', '描', '動画', '本'], fallback: '書く・作る・外に出すことが、前進感につながっています。' },
+        { label: '探究・成長', icon: '📚', keywords: ['読書', '学', 'AI', '研究', '知見', 'NotebookLM', '試', '改善', '技術'], fallback: '知的な型を得ることで、仕事や創作の不安が軽くなっています。' },
+        { label: '自由・選択', icon: '🪽', keywords: ['自由', '自分', '選択', '収益', '独立', '転職', '社員化', 'ストックオプション', 'SO', '人気'], fallback: '自分で選べている感覚を取り戻すことが大事そうです。' },
+        { label: '安心・整える', icon: '🛟', keywords: ['安心', '不安', '貯金', '支出', '確定申告', '体重', '健康', '整理', '条件', '手取り'], fallback: '数字や条件を見える形にすると、心の負荷が下がりそうです。' }
+      ];
+
+      const values = valueDefs
+        .map(def => {
+          const score = countKeywordMatches(allText, def.keywords);
+          return {
+            ...def,
+            score,
+            cue: findCue(analysisText || graphText, def.keywords, def.fallback)
+          };
+        })
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5);
+
+      const needDefs = [
+        { label: '自律性', desc: '自分で選べている感覚', keywords: ['自分', '選択', '自由', '能動', '主体', 'やりたい', '提案', '自分のため'] },
+        { label: '有能感', desc: 'できている・上達している感覚', keywords: ['できた', '成功', '達成', '増加', '自信', '学び', '作成', '改善', '活用', '突破口'] },
+        { label: '関係性', desc: '誰かとつながれている感覚', keywords: ['妻', '家族', '子', '沙也香', '蒼馬', '共有', '相談', '社内', 'チーム', '一緒'] }
+      ];
+
+      const needs = needDefs.map(def => {
+        const score = countKeywordMatches(allText, def.keywords);
+        const percent = Math.max(18, Math.min(100, 26 + score * 12));
+        return {
+          ...def,
+          score,
+          percent,
+          status: score >= 5 ? '強い手がかり' : score >= 2 ? '手がかりあり' : '観察中'
+        };
+      });
+
+      const topValueText = values.slice(0, 2).map(v => v.label).join(' / ') || 'まだ観察中';
+      const focusName = focus.task || action.target_task || '今日気になっているテーマ';
+      const obstacle = (constraints[0] && constraints[0].name) || 'まだ言語化途中の重さ';
+      const energy = (energies[0] && energies[0].name) || (values[0] && values[0].label) || '小さな前進';
+      const question = `「${truncateText(focusName, 34)}」は、${topValueText}を守る一歩か、それとも義務感で抱えている重さか？`;
+      const outcome = energy ? `${truncateText(energy, 44)}を使って、前に進む感覚を取り戻す。` : '小さな前進を確認できる状態にする。';
+      const plan = action.action
+        ? `もし「${truncateText(obstacle, 30)}」で止まったら、${truncateText(action.action, 72)}`
+        : `もし止まったら、10分だけ状況を書き出して次の一歩に分ける。`;
+
+      return {
+        values,
+        needs,
+        emotions,
+        focusName,
+        obstacle,
+        energy,
+        question,
+        woop: [
+          { label: 'WISH', title: '願い', text: focusName },
+          { label: 'OUTCOME', title: '望む結果', text: outcome },
+          { label: 'OBSTACLE', title: '内側の障害', text: obstacle },
+          { label: 'PLAN', title: 'もし〜なら', text: plan }
+        ],
+        lead: `いま前に出ている価値は「${topValueText}」。一方で「${truncateText(obstacle, 42)}」が心の重さとして出ています。`
+      };
+    }
+
+    function renderMindMirror(data) {
+      const model = buildReflectionModel(data);
+      const mindEl = document.getElementById('mind-state-body');
+      const valuesEl = document.getElementById('values-compass-list');
+      const woopEl = document.getElementById('woop-list');
+
+      document.getElementById('values-count').textContent = `${model.values.length}件`;
+
+      const emotionHtml = model.emotions.length ? `
+        <div class="mind-emotions">
+          ${model.emotions.map(item => {
+            const sentiment = Number(item.sentiment || 0);
+            const cls = sentiment > 0.2 ? 'positive' : sentiment < -0.2 ? 'negative' : '';
+            const sign = sentiment > 0 ? '+' : '';
+            return `<span class="emotion-chip ${cls}">${escapeHtml(item.emotion)} ${sign}${sentiment.toFixed(1)}</span>`;
+          }).join('')}
+        </div>` : '';
+
+      mindEl.innerHTML = `
+        <div class="mind-overview">
+          <div>
+            <div class="mind-lead">${escapeHtml(model.lead)}</div>
+            <div class="mind-focus-grid">
+              <div class="mind-focus-tile">
+                <div class="mind-focus-label">中心テーマ</div>
+                <div class="mind-focus-text">${escapeHtml(truncateText(model.focusName, 62))}</div>
+              </div>
+              <div class="mind-focus-tile">
+                <div class="mind-focus-label">いちばん重いもの</div>
+                <div class="mind-focus-text">${escapeHtml(truncateText(model.obstacle, 62))}</div>
+              </div>
+              <div class="mind-focus-tile">
+                <div class="mind-focus-label">使える追い風</div>
+                <div class="mind-focus-text">${escapeHtml(truncateText(model.energy, 62))}</div>
+              </div>
+            </div>
+            <div class="mind-question">${escapeHtml(model.question)}</div>
+          </div>
+          <div class="need-panel">
+            ${model.needs.map(need => `
+              <div class="need-row">
+                <div class="need-head">
+                  <span>${escapeHtml(need.label)}</span>
+                  <span class="need-status">${escapeHtml(need.status)}</span>
+                </div>
+                <div class="need-track"><div class="need-fill" style="width:${need.percent}%"></div></div>
+                <div class="need-desc">${escapeHtml(need.desc)}</div>
+              </div>`).join('')}
+            ${emotionHtml}
+          </div>
+        </div>`;
+
+      valuesEl.innerHTML = model.values.map(value => {
+        const width = Math.max(16, Math.min(100, value.score * 14));
+        return `
+          <div class="value-row">
+            <div>
+              <div class="value-label">${value.icon} ${escapeHtml(value.label)}</div>
+              <div class="value-cue">${escapeHtml(value.cue)}</div>
+            </div>
+            <div class="value-score">${value.score ? `${value.score}件` : '観察中'}</div>
+            <div class="value-bar"><div class="value-bar-fill" style="width:${width}%"></div></div>
+          </div>`;
+      }).join('');
+
+      woopEl.innerHTML = `
+        <div class="woop-grid">
+          ${model.woop.map(step => `
+            <div class="woop-step">
+              <div class="woop-label">${escapeHtml(step.label)} / ${escapeHtml(step.title)}</div>
+              <div class="woop-text">${escapeHtml(truncateText(step.text, 118))}</div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function renderValueShiftTopics(items) {
+      const card = document.getElementById('value-shift-card');
+      const list = document.getElementById('value-shift-list');
+      const count = document.getElementById('value-shift-count');
+      if (!card || !list) return;
+
+      const topics = (items || [])
+        .filter(item => item && item.category && item.evidence_summary)
+        .slice(0, 3);
+
+      if (!topics.length) {
+        card.style.display = 'none';
+        list.innerHTML = '';
+        if (count) count.textContent = '';
+        return;
+      }
+
+      card.style.display = '';
+      if (count) count.textContent = `${topics.length}件`;
+
+      list.innerHTML = topics.map(item => {
+        const direction = item.direction || 'steady';
+        const directionClass = direction === 'up' ? 'up' : direction === 'down' ? 'down' : '';
+        const label = item.delta_label || (direction === 'up' ? '以前より前に出ている' : direction === 'down' ? '少し落ち着いている' : '観察中');
+        const examples = (item.recent_examples || [])
+          .filter(example => example && (example.date || example.summary))
+          .slice(0, 2);
+        const windowInfo = item.comparison_window || {};
+        const confidence = item.confidence ? `根拠: ${item.confidence}` : '根拠: 観察中';
+        const period = windowInfo.recent_days && windowInfo.baseline_days
+          ? `直近${windowInfo.recent_days}日 / 比較${windowInfo.baseline_days}日`
+          : '';
+
+        return `
+          <div class="value-shift-item">
+            <div class="value-shift-top">
+              <div class="value-shift-category">${escapeHtml(item.category)}</div>
+              <div class="value-shift-direction ${directionClass}">${escapeHtml(label)}</div>
+            </div>
+            <div class="value-shift-summary">${escapeHtml(item.evidence_summary)}</div>
+            ${examples.length ? `
+              <div class="value-shift-examples">
+                ${examples.map(example => `
+                  <span class="value-shift-example">
+                    ${example.date ? `<span>${escapeHtml(example.date)}</span>` : ''}
+                    <span>${escapeHtml(truncateText(example.summary || '関連する手がかりがありました。', 54))}</span>
+                  </span>`).join('')}
+              </div>` : ''}
+            ${item.impact ? `<div class="value-shift-summary">${escapeHtml(item.impact)}</div>` : ''}
+            ${item.question ? `<div class="value-shift-question">${escapeHtml(item.question)}</div>` : ''}
+            <div class="value-shift-meta">
+              <span>${escapeHtml(confidence)}</span>
+              ${period ? `<span>${escapeHtml(period)}</span>` : ''}
+            </div>
+          </div>`;
+      }).join('');
     }
 
     function renderGravityMap(items) {
       const el = document.getElementById('gravity-map-list');
-      document.getElementById('gravity-count').textContent = `${items.length}件`;
+      const curated = getCuratedGravity(items, 3);
 
-      if (!items.length) {
-        el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-text">重力フリー！素晴らしい状態です</div></div>';
+      document.getElementById('gravity-count').textContent = `${curated.length}件`;
+
+      if (!curated.length) {
+        el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✨</div><div class="empty-state-text">大きな引っかかりは見つかっていません。</div></div>';
         return;
       }
 
-      el.innerHTML = items.map(item => {
-        const constraintCount = (item.constraints || []).length;
-        const energyCount = (item.energy_sources || []).length;
-        const maxBar = Math.max(constraintCount, energyCount, 1);
-
-        const constraintTags = (item.constraints || []).map(c => {
-          const sevClass = c.severity === '高' ? 'severity-high' : c.severity === '中' ? 'severity-med' : 'severity-low';
-          return `<span class="tag tag-gravity ${sevClass}">🪨 ${c.name}</span>`;
-        }).join('');
-
-        const energyTags = (item.energy_sources || []).map(e =>
-          `<span class="tag tag-energy">⚡ ${e.name}</span>`
-        ).join('');
+      el.innerHTML = curated.map(item => {
+        const constraints = item.constraints || item.challenges || [];
+        const energies = item.energy_sources || [];
+        const blocker = constraints.slice(0, 2).map(c => c.name).filter(Boolean).join(' / ') || 'まだ言語化途中';
+        const energy = energies.slice(0, 2).map(e => e.name).filter(Boolean).join(' / ') || '使える追い風はこれから探す';
+        const assessment = item.net_assessment || '日記の流れから、ここに注意を向ける価値があります。';
 
         return `
           <div class="gravity-item">
-            <div class="gravity-task-name">📋 ${item.task}</div>
-            <div class="gravity-bars">
-              <div class="gravity-bar-row">
-                <div class="gravity-bar-label">🪨</div>
-                <div class="gravity-bar-track">
-                  <div class="gravity-bar-fill gravity" style="width: ${(constraintCount / maxBar) * 100}%"></div>
-                </div>
-                <div class="gravity-bar-text">${constraintCount}つの制約</div>
-              </div>
-              <div class="gravity-bar-row">
-                <div class="gravity-bar-label">⚡</div>
-                <div class="gravity-bar-track">
-                  <div class="gravity-bar-fill energy" style="width: ${(energyCount / maxBar) * 100}%"></div>
-                </div>
-                <div class="gravity-bar-text">${energyCount}つの原動力</div>
-              </div>
+            <div class="gravity-task-name">${escapeHtml(item.task || '未整理のテーマ')}</div>
+            <div class="gravity-task-assessment">${escapeHtml(assessment)}</div>
+            <div class="constraint-tags" style="margin-top:12px;">
+              <span class="tag tag-gravity">詰まり: ${escapeHtml(blocker)}</span>
+              <span class="tag tag-energy">追い風: ${escapeHtml(energy)}</span>
             </div>
-            <div class="constraint-tags">${constraintTags}${energyTags}</div>
-            ${item.net_assessment ? `<div class="gravity-task-assessment">${item.net_assessment}</div>` : ''}
           </div>`;
       }).join('');
     }
 
     function renderActions(items) {
       const el = document.getElementById('action-list');
-      document.getElementById('action-count').textContent = `${items.length}件`;
+      const curated = (items || [])
+        .filter(item => item && item.action)
+        .slice(0, 3);
+      document.getElementById('action-count').textContent = `${curated.length}件`;
 
-      if (!items.length) {
-        el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🎯</div><div class="empty-state-text">アクション提案なし</div></div>';
+      if (!curated.length) {
+        el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🎯</div><div class="empty-state-text">今日の一歩はまだありません。</div></div>';
         return;
       }
 
-      el.innerHTML = items.map(item => `
+      el.innerHTML = curated.map(item => `
         <div class="action-item">
-          <div class="action-text">💡 ${item.action}</div>
+          <div class="action-text">${escapeHtml(item.action)}</div>
           <div class="action-meta">
-            ${item.effort ? `<span class="action-effort">⏱ ${item.effort}</span>` : ''}
-            ${item.effect ? `<span class="action-effect">${item.effect}</span>` : ''}
+            ${item.effort ? `<span class="action-effort">${escapeHtml(item.effort)}</span>` : ''}
+            ${item.target_task ? `<span class="action-effort">${escapeHtml(item.target_task)}</span>` : ''}
+            ${item.effect ? `<span class="action-effect">${escapeHtml(item.effect)}</span>` : ''}
           </div>
         </div>`
       ).join('');
@@ -2165,31 +2608,6 @@
           ${item.implication ? `<div class="insight-implication">${item.implication}</div>` : ''}
         </div>`
       ).join('');
-    }
-
-    function renderEmotions(items) {
-      const el = document.getElementById('emotion-list');
-
-      if (!items.length) {
-        el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💭</div><div class="empty-state-text">感情データなし</div></div>';
-        return;
-      }
-
-      el.innerHTML = items.map(item => {
-        const s = item.sentiment || 0;
-        const dotClass = s > 0.2 ? 'positive' : s < -0.2 ? 'negative' : 'neutral';
-        const scoreColor = s > 0 ? 'var(--energy-green)' : s < 0 ? 'var(--gravity-red)' : 'var(--accent-warning)';
-
-        return `
-          <div class="emotion-item">
-            <div class="emotion-dot ${dotClass}"></div>
-            <div class="emotion-info">
-              <div class="emotion-name">${item.emotion}</div>
-              ${item.context ? `<div class="emotion-context">${item.context}</div>` : ''}
-            </div>
-            <div class="emotion-score" style="color: ${scoreColor}">${s > 0 ? '+' : ''}${s.toFixed(1)}</div>
-          </div>`;
-      }).join('');
     }
 
     // ── 確定予定 ──
@@ -2225,558 +2643,275 @@
       }).join('');
     }
 
-    // ── 家計ダッシュボード ──
-    function renderFinanceView() {
-      const fmt = n => (n != null && !isNaN(n)) ? Number(n).toLocaleString('ja-JP') + '円' : '—';
+    // ── 目標と経緯ビュー ──
+    let selectedGoalId = null;
 
-      fetch('finance_report.json?t=' + Date.now())
-        .then(r => r.ok ? r.json() : Promise.reject('not found'))
-        .then(report => {
-          // 更新日時
-          const updatedEl = document.getElementById('finance-updated-at');
-          if (updatedEl && report.generated_at) {
-            const d = new Date(report.generated_at);
-            updatedEl.textContent = `最終更新: ${d.toLocaleString('ja-JP')}`;
-          }
-
-          // KPIカード
-          const s = report.summary || {};
-          const surplusColor = (s.monthly_surplus >= 0) ? '#4ade80' : '#f87171';
-          const rateColor = (s.savings_rate_pct >= 10) ? '#4ade80' : (s.savings_rate_pct >= 5) ? '#fbbf24' : '#f87171';
-          const kpiEl = document.getElementById('finance-kpi-row');
-          if (kpiEl) {
-            const kpis = [
-              { label: '月収合計', value: fmt(s.monthly_income), color: '#60a5fa', sub: '収入' },
-              { label: 'クレカ利用額', value: fmt(s.monthly_variable_estimate), color: '#fbbf24', sub: s.note || '' },
-            ];
-            if (s.cash_total > 0) {
-              kpis.push({ label: '現金支出', value: fmt(s.cash_total), color: '#f87171', sub: '日記から集計' });
-            }
-            kpis.push(
-              { label: '月次余剰', value: fmt(s.monthly_surplus), color: surplusColor, sub: '収入−固定費−変動費−現金' },
-              { label: '貯蓄率', value: (s.savings_rate_pct || 0) + '%', color: rateColor, sub: '' },
-            );
-            kpiEl.innerHTML = kpis.map(k => `
-              <div style="background:var(--card-bg);border:1px solid var(--border-color);border-radius:14px;padding:16px 18px;transition:transform 0.2s;">
-                <div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">${k.label}</div>
-                <div style="font-size:22px;font-weight:700;color:${k.color};">${k.value}</div>
-                ${k.sub ? `<div style="font-size:10px;color:var(--text-dim);margin-top:4px;">${k.sub}</div>` : ''}
-              </div>`).join('');
-          }
-
-          // AIアドバイス
-          renderFinanceAdvice(report);
-
-          // カード別請求明細
-          renderFinanceCardCharges(report, fmt);
-
-          // 現金支出
-          renderFinanceCashExpenses(report, fmt);
-
-          // ライフイベント予測タイムライン
-          renderFinanceTimeline(report, fmt);
-
-
-
-          // 収支内訳
-          const bdEl = document.getElementById('finance-breakdown');
-          if (bdEl) {
-            const rows = [
-              ['月収合計', s.monthly_income, '#60a5fa'],
-              ['月次固定費', s.monthly_fixed_costs, '#fbbf24'],
-              ['変動費目安', s.monthly_variable_estimate, '#f87171'],
-              ['教育費積立', s.monthly_education_saving, '#f472b6'],
-              ['月次余剰', s.monthly_surplus, s.monthly_surplus >= 0 ? '#4ade80' : '#f87171'],
-            ];
-            bdEl.innerHTML = rows.map(([label, val, color]) => `
-              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-color);">
-                <span style="font-size:13px;color:var(--text-dim);">${label}</span>
-                <span style="font-weight:600;color:${color};">${fmt(val)}</span>
-              </div>`).join('');
-            if (s.note) {
-              bdEl.innerHTML += `<p style="font-size:11px;color:var(--text-dim);margin-top:8px;">※ ${s.note}</p>`;
-            }
-          }
-
-          // クレカ引落カレンダー
-          const ccEl = document.getElementById('finance-credit');
-          if (ccEl) {
-            const calendar = report.credit_card_calendar || [];
-            if (calendar.length === 0) {
-              ccEl.innerHTML = '<p style="color:var(--text-dim);font-size:13px;">データなし</p>';
-            } else {
-              const byDay = {};
-              calendar.forEach(e => { byDay[e.day] = e.cards; });
-              let calHtml = '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">';
-              for (let d = 1; d <= 31; d++) {
-                const cards = byDay[d];
-                if (cards) {
-                  calHtml += `<div style="min-height:50px;border-radius:8px;border:1px solid rgba(56,189,248,0.3);background:rgba(56,189,248,0.04);padding:5px;font-size:9px;">`;
-                  calHtml += `<div style="font-weight:600;font-size:10px;color:var(--accent-primary);margin-bottom:2px;">${d}日</div>`;
-                  cards.forEach(c => { calHtml += `<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8px;background:rgba(56,189,248,0.1);color:var(--accent-primary);border-radius:3px;padding:1px 3px;margin-bottom:1px;" title="${c.name}">${c.name}</div>`; });
-                  calHtml += '</div>';
-                } else {
-                  calHtml += `<div style="min-height:50px;border-radius:8px;border:1px solid var(--border-color);padding:5px;"><div style="font-size:10px;opacity:0.3;">${d}</div></div>`;
-                }
-              }
-              calHtml += '</div>';
-              ccEl.innerHTML = calHtml;
-            }
-          }
-        })
-        .catch(() => {
-          const kpiEl = document.getElementById('finance-kpi-row');
-          if (kpiEl) kpiEl.innerHTML = '<p style="color:var(--text-dim);">finance_report.json が見つかりません</p>';
-        });
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
     }
 
-    function renderFinanceCardCharges(report, fmt) {
-      const data = report.card_charges_by_month || [];
-      const tabsEl = document.getElementById('finance-cc-tabs');
-      const bodyEl = document.getElementById('finance-cc-body');
-      if (!tabsEl || !bodyEl || data.length === 0) return;
-
-      function show(idx) {
-        const m = data[idx];
-        const mx = Math.max(...m.cards.map(c => c.amount), 1);
-        let h = '';
-        m.cards.forEach(c => {
-          const pct = Math.max((c.amount / mx) * 100, 1);
-          const zero = c.amount === 0 ? 'opacity:0.4;' : '';
-          const usageHtml = c.usage ? `<div style="font-size:9px;color:var(--text-dim);margin-top:1px;">${c.usage}</div>` : '';
-          h += `<div style="display:grid;grid-template-columns:120px 1fr 90px;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.03);">`;
-          h += `<div style="font-size:12px;font-weight:500;" title="${c.name}"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>${usageHtml}</div>`;
-          h += `<div style="height:14px;border-radius:5px;background:rgba(255,255,255,0.03);overflow:hidden;"><div style="height:100%;width:${pct}%;border-radius:5px;background:linear-gradient(90deg,rgba(56,189,248,0.5),rgba(129,140,248,0.4));transition:width 0.5s;min-width:2px;"></div></div>`;
-          h += `<div style="font-size:12px;font-weight:600;color:var(--accent-primary);text-align:right;${zero}">${fmt(c.amount)}</div>`;
-          h += '</div>';
-        });
-        h += `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0 0;margin-top:6px;border-top:1px solid var(--border-color);"><span style="font-size:11px;color:var(--text-dim);">合計</span><span style="font-size:16px;font-weight:700;color:var(--accent-warning);">${fmt(m.total)}</span></div>`;
-        bodyEl.innerHTML = h;
-      }
-
-      tabsEl.innerHTML = data.map((m, i) => {
-        const lbl = m.month.replace(/^(\d{4})-(\d{2})$/, '$1年$2月');
-        const active = i === 0 ? 'background:rgba(56,189,248,0.12);color:var(--accent-primary);border-color:rgba(56,189,248,0.3);' : '';
-        return `<button style="font-size:11px;padding:5px 14px;border-radius:18px;border:1px solid var(--border-color);background:transparent;color:var(--text-dim);cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.2s;${active}" data-idx="${i}" class="fc-tab-btn">${lbl}</button>`;
-      }).join('');
-
-      tabsEl.addEventListener('click', e => {
-        const b = e.target.closest('.fc-tab-btn');
-        if (!b) return;
-        tabsEl.querySelectorAll('.fc-tab-btn').forEach(t => {
-          t.style.background = 'transparent';
-          t.style.color = 'var(--text-dim)';
-          t.style.borderColor = 'var(--border-color)';
-        });
-        b.style.background = 'rgba(56,189,248,0.12)';
-        b.style.color = 'var(--accent-primary)';
-        b.style.borderColor = 'rgba(56,189,248,0.3)';
-        show(parseInt(b.dataset.idx));
-      });
-      show(0);
-    }
-
-    function renderFinanceTimeline(report, fmt) {
-      const evs = report.life_events_forecast || [];
-      const tlEl = document.getElementById('finance-timeline');
-      if (!tlEl || evs.length === 0) return;
-
-      const cc = { '高': 'var(--accent-primary)', '中': 'var(--accent-warning)', '低': 'var(--text-dim)' };
-      const cl = { '高': '確度:高', '中': '確度:中', '低': '確度:低' };
-      const bg = { '高': 'rgba(56,189,248,0.12)', '中': 'rgba(251,191,36,0.12)', '低': 'rgba(148,163,184,0.12)' };
-      const bdr = { '高': 'rgba(56,189,248,0.2)', '中': 'rgba(251,191,36,0.2)', '低': 'rgba(148,163,184,0.2)' };
-
-      tlEl.innerHTML = evs.map((ev, i) => {
-        const c = cc[ev.certainty] || cc['低'];
-        const l = cl[ev.certainty] || ev.certainty;
-        const cost = ev.estimated_cost != null ? fmt(ev.estimated_cost) : '金額未定';
-        const mo = ev.months_until != null ? (ev.months_until <= 0 ? '今月' : ev.months_until + 'ヶ月後') : '';
-        const badgeBg = bg[ev.certainty] || bg['低'];
-        const badgeBdr = bdr[ev.certainty] || bdr['低'];
-
-        return `<div style="display:grid;grid-template-columns:90px 1fr;gap:14px;padding:10px 0;position:relative;animation:fadeIn 0.3s ease ${i * 0.04}s both;">
-          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:3px;">
-            <div style="width:8px;height:8px;border-radius:50%;border:2px solid ${c};background:rgba(15,23,42,0.8);position:relative;z-index:1;"></div>
-            <div style="font-size:9px;color:var(--text-dim);text-align:center;line-height:1.3;">${mo}<br>${ev.timing || ''}</div>
-          </div>
-          <div style="padding:12px 16px;border-radius:12px;border:1px solid var(--border-color);background:rgba(255,255,255,0.02);transition:border-color 0.2s;">
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px;">
-              <div>
-                <span style="font-size:9px;padding:2px 7px;border-radius:8px;background:rgba(129,140,248,0.12);color:var(--accent-secondary);margin-right:3px;">${ev.category || 'その他'}</span>
-                <span style="font-weight:600;font-size:13px;">${ev.event}</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                <span style="font-size:13px;font-weight:600;color:var(--accent-warning);white-space:nowrap;">${cost}</span>
-                <span style="font-size:9px;padding:2px 7px;border-radius:16px;white-space:nowrap;background:${badgeBg};color:${c};border:1px solid ${badgeBdr};">${l}</span>
-              </div>
-            </div>
-            ${ev.note ? `<div style="font-size:11px;color:var(--text-muted);margin-top:4px;line-height:1.5;">${ev.note}</div>` : ''}
-          </div>
-        </div>`;
-      }).join('');
-    }
-
-    function renderFinanceAdvice(report) {
-      const advice = report.spending_advice || [];
-      const el = document.getElementById('finance-advice');
-      if (!el || advice.length === 0) return;
-
-      const sevBorder = { warning: 'rgba(251,191,36,0.4)', info: 'rgba(56,189,248,0.3)', success: 'rgba(52,211,153,0.3)' };
-      el.innerHTML = advice.map((a, i) => {
-        const sev = a.severity || 'info';
-        const bc = sevBorder[sev] || sevBorder.info;
-        return `<div style="display:flex;gap:14px;padding:14px 16px;border-radius:12px;border:1px solid var(--border-color);border-left:3px solid ${bc};background:rgba(255,255,255,0.02);margin-bottom:10px;animation:fadeIn 0.3s ease ${i * 0.06}s both;">
-          <div style="font-size:20px;flex-shrink:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">${a.icon || '💡'}</div>
-          <div style="flex:1;">
-            <div style="font-weight:600;font-size:13px;margin-bottom:3px;">${a.title}</div>
-            <div style="font-size:11px;color:var(--text-muted);line-height:1.6;">${a.detail}</div>
-          </div>
-        </div>`;
-      }).join('');
-    }
-
-    function renderFinanceCashExpenses(report, fmt) {
-      const expenses = report.cash_expenses || [];
-      const el = document.getElementById('finance-cash');
-      if (!el || expenses.length === 0) return;
-
-      const total = expenses.reduce((s, e) => s + e.amount, 0);
-      let html = expenses.map(e => `
-        <div style="display:grid;grid-template-columns:1fr 60px 90px;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.03);">
-          <div style="font-size:13px;font-weight:500;">${e.label}</div>
-          <div style="font-size:10px;color:var(--text-dim);text-align:center;">${e.source}</div>
-          <div style="font-size:13px;font-weight:600;color:var(--accent-warning);text-align:right;">${fmt(e.amount)}</div>
-        </div>
-      `).join('');
-      html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0 0;margin-top:6px;border-top:1px solid var(--border-color);">
-        <span style="font-size:11px;color:var(--text-dim);">現金支出合計</span>
-        <span style="font-size:16px;font-weight:700;color:var(--accent-warning);">${fmt(total)}</span>
-      </div>`;
-      el.innerHTML = html;
-    }
-
-    // ブログタブ切り替え
-    function switchBlogTab(tab) {
-      const ideasList = document.getElementById('blog-ideas-list');
-      const seedsList = document.getElementById('blog-seeds-list');
-      const tabIdeas = document.getElementById('tab-blog-ideas');
-      const tabSeeds = document.getElementById('tab-blog-seeds');
-      if (tab === 'ideas') {
-        ideasList.style.display = 'block';
-        seedsList.style.display = 'none';
-        tabIdeas.style.background = 'rgba(251,191,36,0.15)';
-        tabIdeas.style.color = '#fbbf24';
-        tabIdeas.style.borderColor = 'rgba(251,191,36,0.4)';
-        tabSeeds.style.background = 'transparent';
-        tabSeeds.style.color = 'var(--muted)';
-        tabSeeds.style.borderColor = 'rgba(255,255,255,0.1)';
-      } else {
-        ideasList.style.display = 'none';
-        seedsList.style.display = 'block';
-        tabIdeas.style.background = 'transparent';
-        tabIdeas.style.color = 'var(--muted)';
-        tabIdeas.style.borderColor = 'rgba(255,255,255,0.1)';
-        tabSeeds.style.background = 'rgba(251,191,36,0.15)';
-        tabSeeds.style.color = '#fbbf24';
-        tabSeeds.style.borderColor = 'rgba(251,191,36,0.4)';
-      }
-    }
-
-    // ブログネタ（ブログアイディア::タグ由来）
-    function renderBlogIdeas(items) {
-      const el = document.getElementById('blog-ideas-list');
-      const countEl = document.getElementById('blog-count');
-
-      // blog_count はネタ数で更新
-      countEl.textContent = items.length ? `${items.length}件` : '';
-
-      if (!items.length) {
-        el.innerHTML = `
-          <div class="empty-state">
-            <div class="empty-state-icon">📝</div>
-            <div class="empty-state-text">日記を送信するとブログネタが自動提案されます</div>
-          </div>`;
-        return;
-      }
-
-      const readinessMap = {
-        '高': { label: '🔥 すぐ書ける', cls: 'readiness-high' },
-        '中': { label: '📝 素材あり', cls: 'readiness-med' },
-        '低': { label: '💡 アイディア段階', cls: 'readiness-low' }
-      };
-
-      el.innerHTML = items.map(item => {
-        const r = readinessMap[item.readiness] || readinessMap['低'];
-        const themeHtml = item.theme ? `
-          <div style="font-size: 12px; color: var(--muted); margin-bottom: 6px;">
-            🏷 ${item.theme}
-          </div>` : '';
-        const hookHtml = item.hook ? `
-          <div style="font-size: 13px; color: var(--text-secondary); font-style: italic; border-left: 2px solid rgba(251,191,36,0.4); padding-left: 10px; margin-bottom: 8px; line-height: 1.6;">
-            "${item.hook}"
-          </div>` : '';
-        return `
-          <div class="blog-seed-item" style="border-left: 3px solid rgba(251,191,36,0.5);">
-            <div class="blog-seed-header">
-              <div class="blog-seed-title">${item.title}</div>
-            </div>
-            ${themeHtml}
-            ${hookHtml}
-            <div class="blog-seed-footer">
-              <span class="blog-seed-readiness ${r.cls}">${r.label}</span>
-              <span class="blog-seed-action">→ 件名「BLOG」で送信して執筆しよう</span>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    // ── ブログ素材提案 ──
-    function renderBlogSeeds(items) {
-      const el = document.getElementById('blog-seeds-list');
-      document.getElementById('blog-count').textContent = items.length ? `${items.length}件` : '';
-
-      if (!items.length) {
-        el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✍️</div><div class="empty-state-text">ブログ素材なし</div></div>';
-        return;
-      }
-
-      const readinessMap = {
-        '高': { label: '🔥 すぐ書ける', cls: 'readiness-high', action: 'ポメラから件名「BLOG」で送信しよう' },
-        '中': { label: '📝 素材あり', cls: 'readiness-med', action: 'もう少しエピソードを膨らませよう' },
-        '低': { label: '💡 着想段階', cls: 'readiness-low', action: '日々の気づきを貯めていこう' }
-      };
-
-      el.innerHTML = items.map(item => {
-        const r = readinessMap[item.readiness] || readinessMap['低'];
-
-        // 新形式か旧形式かで分岐
-        const isNewFormat = item.story_seed || item.core_message || item.reader_feeling;
-
-        if (isNewFormat) {
-          // ジャンル・トーンの表示
-          const tagsHtml = `
-            <div class="blog-seed-sources">
-              ${item.genre ? `<span class="blog-seed-source-tag">${item.genre}</span>` : ''}
-              ${item.tone ? `<span class="blog-seed-source-tag">${item.tone}</span>` : ''}
-            </div>`;
-
-          // 物語の種
-          const storySeedHtml = item.story_seed ? `
-            <div class="blog-seed-outline">
-              <div class="blog-seed-outline-step">
-                <span class="blog-seed-step-num">📖</span>
-                <span>${item.story_seed}</span>
-              </div>
-            </div>` : '';
-
-          // 伝えたいこと
-          const messageHtml = item.core_message ? `
-            <div class="blog-seed-outline">
-              <div class="blog-seed-outline-step">
-                <span class="blog-seed-step-num">💬</span>
-                <span>${item.core_message}</span>
-              </div>
-            </div>` : '';
-
-          // 読後感
-          const feelingHtml = item.reader_feeling ? `
-            <div class="blog-seed-outline">
-              <div class="blog-seed-outline-step">
-                <span class="blog-seed-step-num">🌙</span>
-                <span>読後感: ${item.reader_feeling}</span>
-              </div>
-            </div>` : '';
-
-          return `
-            <div class="blog-seed-item">
-              <div class="blog-seed-header">
-                <div class="blog-seed-title">${item.title}</div>
-              </div>
-              ${tagsHtml}
-              ${storySeedHtml}
-              ${messageHtml}
-              ${feelingHtml}
-              <div class="blog-seed-footer">
-                <span class="blog-seed-readiness ${r.cls}">${r.label}</span>
-                <span class="blog-seed-action">→ ${r.action}</span>
-              </div>
-            </div>`;
-        } else {
-          // 旧形式との互換性
-          const sources = item.source_insights || [];
-          const sourcesHtml = sources.length ? `
-            <div class="blog-seed-sources">
-              <div class="blog-seed-sources-label">📌 きっかけ</div>
-              ${sources.map(s => `<span class="blog-seed-source-tag">${s}</span>`).join('')}
-            </div>` : '';
-
-          let outlineHtml = '';
-          if (item.outline) {
-            const steps = typeof item.outline === 'string' ? item.outline.split('\n') : item.outline;
-            outlineHtml = `
-              <div class="blog-seed-outline">
-                ${steps.map((step, i) => {
-              const cleanStep = step.replace(/^\d+\.\s*/, '');
-              return `<div class="blog-seed-outline-step">
-                    <span class="blog-seed-step-num">${i + 1}.</span>
-                    <span>${cleanStep}</span>
-                  </div>`;
-            }).join('')}
-              </div>`;
-          }
-
-          return `
-            <div class="blog-seed-item">
-              <div class="blog-seed-header">
-                <div class="blog-seed-title">${item.title}</div>
-                ${item.theme ? `<span class="blog-seed-theme">${item.theme}</span>` : ''}
-              </div>
-              ${sourcesHtml}
-              ${outlineHtml}
-              <div class="blog-seed-footer">
-                <span class="blog-seed-readiness ${r.cls}">${r.label}</span>
-                <span class="blog-seed-action">→ ${r.action}</span>
-              </div>
-            </div>`;
+    function asArray(value) {
+      if (Array.isArray(value)) return value;
+      if (typeof value === 'string' && value.trim().startsWith('[')) {
+        try {
+          const parsed = JSON.parse(value);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
         }
-      }).join('');
+      }
+      return [];
     }
 
-    // ── グラフ可視化 ──
-    function renderGraph() {
-      const container = document.getElementById('graph-container');
-      const svg = d3.select('#graph-svg');
-      svg.selectAll('*').remove();
+    function getGoalDate(goal) {
+      const history = asArray(goal.update_history);
+      const latestHistory = history
+        .filter(h => h && h.date)
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+      return (latestHistory && latestHistory.date) || goal.date || goal.last_seen || goal.first_seen || '';
+    }
 
-      const width = container.clientWidth;
-      const height = container.clientHeight;
+    function formatGoalDate(value) {
+      if (!value) return '日付なし';
+      const str = String(value);
+      const dateOnly = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (dateOnly) return `${Number(dateOnly[2])}/${Number(dateOnly[3])}`;
+      const d = new Date(str);
+      if (!isNaN(d)) return d.toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' });
+      return str;
+    }
 
-      svg.attr('width', width).attr('height', height);
+    function statusClass(status) {
+      if (['達成', '完了', '解決済', 'Completed'].includes(status)) return 'status-achieved';
+      if (['保留', '中止'].includes(status)) return 'status-paused';
+      return 'status-active';
+    }
 
-      const nodes = (GRAPH_DATA.nodes || []).map(n => ({ ...n }));
-      const edges = (GRAPH_DATA.edges || []).filter(e => {
-        const hasSource = nodes.some(n => n.id === e.source);
-        const hasTarget = nodes.some(n => n.id === e.target);
-        return hasSource && hasTarget;
-      }).map(e => ({ ...e, source: e.source, target: e.target }));
+    function isGoalLike(node) {
+      const type = node.type || '';
+      if (type === '目標' || type === 'goal') return true;
+      if (type === '課題' && (node.current_state || asArray(node.update_history).length)) return true;
+      return false;
+    }
 
-      if (!nodes.length) {
-        svg.append('text')
-          .attr('x', width / 2)
-          .attr('y', height / 2)
-          .attr('text-anchor', 'middle')
-          .attr('fill', '#64748b')
-          .attr('font-size', '16px')
-          .text('グラフデータがありません');
+    function isDoneStatus(status) {
+      return ['達成', '完了', '解決済', 'Completed'].includes(status || '');
+    }
+
+    function buildGoalModel(goal, nodesById, edges) {
+      const connectedEdges = edges.filter(e => e.source === goal.id || e.target === goal.id);
+      const relatedNodes = connectedEdges
+        .map(e => nodesById[e.source === goal.id ? e.target : e.source])
+        .filter(Boolean);
+
+      const blockerEdges = new Set(['制約として', '阻害する']);
+      const blockers = [];
+      const related = [];
+      const seenBlockers = new Set();
+      const seenRelated = new Set();
+
+      connectedEdges.forEach(edge => {
+        const other = nodesById[edge.source === goal.id ? edge.target : edge.source];
+        if (!other || other.id === goal.id || other.type === '日記' || other.type === 'diary') return;
+
+        const isBlocker =
+          other.type === '制約' ||
+          blockerEdges.has(edge.type) ||
+          (goal.type === '目標' && other.type === '課題') ||
+          (other.type === '感情' && Number(other.sentiment || other.active_sentiment || 0) < -0.2);
+
+        if (isBlocker) {
+          if (!seenBlockers.has(other.id)) {
+            seenBlockers.add(other.id);
+            blockers.push({ node: other, edge });
+          }
+        } else if (!seenRelated.has(other.id)) {
+          seenRelated.add(other.id);
+          related.push({ node: other, edge });
+        }
+      });
+
+      const historyItems = asArray(goal.update_history).map(h => ({
+        date: h.date || goal.date || '',
+        content: h.content || h.state || '',
+        state: h.state || '',
+        source: h.diary_id || '',
+        kind: 'history'
+      }));
+
+      const eventItems = relatedNodes
+        .filter(n => ['出来事', '結果', '解決策'].includes(n.type))
+        .map(n => ({
+          date: n.date || getGoalDate(n),
+          content: n.detail || n.label || n.id,
+          state: n.type,
+          source: n.id,
+          kind: 'event'
+        }));
+
+      const timelineMap = new Map();
+      [...historyItems, ...eventItems].forEach(item => {
+        const content = item.content || item.state || item.source;
+        if (!content) return;
+        const key = `${item.date || ''}|${content}`;
+        if (!timelineMap.has(key)) timelineMap.set(key, item);
+      });
+
+      const timeline = Array.from(timelineMap.values())
+        .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+
+      return {
+        goal,
+        blockers,
+        related,
+        timeline,
+        lastDate: getGoalDate(goal)
+      };
+    }
+
+    function getGoalModels() {
+      const nodes = (GRAPH_DATA && GRAPH_DATA.nodes) ? GRAPH_DATA.nodes : [];
+      const edges = (GRAPH_DATA && GRAPH_DATA.edges) ? GRAPH_DATA.edges : [];
+      const nodesById = Object.fromEntries(nodes.map(n => [n.id, n]));
+
+      return nodes
+        .filter(isGoalLike)
+        .map(goal => buildGoalModel(goal, nodesById, edges))
+        .sort((a, b) => {
+          const doneDiff = Number(isDoneStatus(a.goal.status)) - Number(isDoneStatus(b.goal.status));
+          if (doneDiff !== 0) return doneDiff;
+          const dateDiff = String(b.lastDate || '').localeCompare(String(a.lastDate || ''));
+          if (dateDiff !== 0) return dateDiff;
+          return (b.goal.weight || 0) - (a.goal.weight || 0);
+        });
+    }
+
+    function renderGoalsView() {
+      const models = getGoalModels();
+      const summaryEl = document.getElementById('goal-summary-grid');
+      const listEl = document.getElementById('goal-list');
+      const countEl = document.getElementById('goal-list-count');
+      const detailEl = document.getElementById('goal-detail');
+
+      const activeCount = models.filter(m => !isDoneStatus(m.goal.status)).length;
+      const doneCount = models.filter(m => isDoneStatus(m.goal.status)).length;
+      const blockerCount = models.reduce((sum, m) => sum + m.blockers.length, 0);
+      const timelineCount = models.reduce((sum, m) => sum + m.timeline.length, 0);
+
+      summaryEl.innerHTML = [
+        { label: '追跡中', value: activeCount, color: '#38bdf8' },
+        { label: '達成済み', value: doneCount, color: '#22c55e' },
+        { label: '困りごと', value: blockerCount, color: '#ef4444' },
+        { label: '経緯ログ', value: timelineCount, color: '#a78bfa' }
+      ].map(item => `
+        <div class="goal-summary-tile">
+          <div class="goal-summary-value" style="color:${item.color}">${item.value}</div>
+          <div class="goal-summary-label">${item.label}</div>
+        </div>`).join('');
+
+      countEl.textContent = `${models.length}件`;
+
+      if (!models.length) {
+        listEl.innerHTML = '<div class="goal-empty">目標や長期課題がまだ見つかっていません。</div>';
+        detailEl.innerHTML = '<div class="goal-empty">日記に「やりたいこと」「ほしいもの」「達成したい状態」を書くと、ここに経緯がまとまります。</div>';
         return;
       }
 
-      const typeColors = {
-        'タスク': '#38bdf8', 'task': '#38bdf8',
-        '制約': '#ef4444', 'constraint': '#ef4444',
-        '知見': '#818cf8', 'insight': '#818cf8',
-        '感情': '#f472b6', 'emotion': '#f472b6',
-        '人物': '#fbbf24', 'person': '#fbbf24', 'self': '#fbbf24',
-        '出来事': '#34d399', 'event': '#34d399',
-        '目標': '#a78bfa', 'goal': '#a78bfa',
-        'プロジェクト': '#fb923c', 'project': '#fb923c',
-        '概念': '#94a3b8', 'concept': '#94a3b8',
-        '場所': '#2dd4bf', 'place': '#2dd4bf',
-        '日記': '#64748b', 'diary': '#64748b'
-      };
+      if (!selectedGoalId || !models.some(m => m.goal.id === selectedGoalId)) {
+        selectedGoalId = models[0].goal.id;
+      }
 
-      const g = svg.append('g');
+      listEl.innerHTML = models.map(model => {
+        const goal = model.goal;
+        const status = goal.status || (goal.type === '課題' ? '改善中' : '進行中');
+        const active = goal.id === selectedGoalId ? 'active' : '';
+        const state = goal.current_state || goal.detail || '';
+        return `
+          <button class="goal-list-item ${active}" onclick="selectGoal(${JSON.stringify(goal.id)})">
+            <div class="goal-list-title">${escapeHtml(goal.label || goal.id)}</div>
+            <div class="goal-list-meta">
+              <span class="goal-chip ${statusClass(status)}">${escapeHtml(status)}</span>
+              <span class="goal-chip">${escapeHtml(goal.type || '目標')}</span>
+              <span class="goal-chip">${formatGoalDate(model.lastDate)}</span>
+              ${model.blockers.length ? `<span class="goal-chip status-paused">困りごと ${model.blockers.length}</span>` : ''}
+            </div>
+            ${state ? `<div class="goal-side-detail" style="margin-top:8px;">${escapeHtml(state).slice(0, 96)}</div>` : ''}
+          </button>`;
+      }).join('');
 
-      const zoom = d3.zoom()
-        .scaleExtent([0.2, 4])
-        .on('zoom', (event) => g.attr('transform', event.transform));
-      svg.call(zoom);
+      const selected = models.find(m => m.goal.id === selectedGoalId) || models[0];
+      renderGoalDetail(selected);
+    }
 
-      const simulation = d3.forceSimulation(nodes)
-        .force('link', d3.forceLink(edges).id(d => d.id).distance(100))
-        .force('charge', d3.forceManyBody().strength(-200))
-        .force('center', d3.forceCenter(width / 2, height / 2))
-        .force('collision', d3.forceCollide().radius(30));
+    function selectGoal(goalId) {
+      selectedGoalId = goalId;
+      renderGoalsView();
+    }
 
-      // エッジの描画
-      const link = g.append('g')
-        .selectAll('line')
-        .data(edges)
-        .enter().append('line')
-        .attr('stroke', d => {
-          const t = d.type || '';
-          if (t === '阻害する' || t === 'BARRIER') return 'rgba(239,68,68,0.4)';
-          if (t === '原動力になる') return 'rgba(34,197,94,0.4)';
-          return 'rgba(255,255,255,0.08)';
-        })
-        .attr('stroke-width', d => Math.min((d.weight || 1), 3))
-        .attr('stroke-dasharray', d => {
-          const t = d.type || '';
-          if (t === '阻害する' || t === 'BARRIER') return '4,4';
-          return null;
-        });
+    function renderGoalDetail(model) {
+      const goal = model.goal;
+      const status = goal.status || (goal.type === '課題' ? '改善中' : '進行中');
+      document.getElementById('goal-detail-title').textContent = goal.label || goal.id;
+      document.getElementById('goal-detail-type').textContent = goal.type || '目標';
 
-      // ノードの描画
-      const node = g.append('g')
-        .selectAll('g')
-        .data(nodes)
-        .enter().append('g')
-        .call(d3.drag()
-          .on('start', (event, d) => { if (!event.active) simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
-          .on('drag', (event, d) => { d.fx = event.x; d.fy = event.y; })
-          .on('end', (event, d) => { if (!event.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; })
-        );
+      const currentState = goal.current_state || goal.detail || '最新状態はまだ整理中です。';
+      const timelineHtml = model.timeline.length ? model.timeline.map(item => `
+        <div class="goal-timeline-item">
+          <div class="goal-timeline-date">${escapeHtml(formatGoalDate(item.date))}</div>
+          <div class="goal-timeline-content">${escapeHtml(item.content)}</div>
+          ${item.state ? `<div class="goal-timeline-state">${escapeHtml(item.state)}</div>` : ''}
+        </div>`).join('') : '<div class="goal-empty">経緯ログはまだありません。</div>';
 
-      node.append('circle')
-        .attr('r', d => {
-          const t = d.type || '';
-          if (t === '日記' || t === 'diary') return 8;
-          if (t === '制約' || t === 'constraint') return 7;
-          return Math.min(6 + (d.weight || 1) * 1.5, 14);
-        })
-        .attr('fill', d => typeColors[d.type] || '#94a3b8')
-        .attr('stroke', d => typeColors[d.type] || '#94a3b8')
-        .attr('stroke-width', 2)
-        .attr('stroke-opacity', 0.3)
-        .attr('fill-opacity', 0.8);
+      const blockersHtml = model.blockers.length ? model.blockers.map(({ node, edge }) => `
+        <div class="goal-side-item blocker">
+          <div class="goal-side-label">${escapeHtml(node.label || node.id)}</div>
+          <div class="goal-side-detail">
+            ${escapeHtml(node.detail || node.current_state || edge.label || edge.type || '')}
+          </div>
+        </div>`).join('') : '<div class="goal-empty">明確な困りごとはまだ接続されていません。</div>';
 
-      node.append('text')
-        .text(d => d.label || d.id)
-        .attr('dx', 14)
-        .attr('dy', 4)
-        .attr('font-size', '11px')
-        .attr('fill', '#cbd5e1')
-        .attr('font-family', "'Noto Sans JP', sans-serif");
+      const relatedHtml = model.related.slice(0, 6).map(({ node, edge }) => `
+        <div class="goal-side-item">
+          <div class="goal-side-label">${escapeHtml(node.label || node.id)}</div>
+          <div class="goal-side-detail">${escapeHtml(edge.label || edge.type || node.detail || '')}</div>
+        </div>`).join('') || '<div class="goal-empty">関連情報はまだありません。</div>';
 
-      // ツールチップ
-      const tooltip = d3.select('body').append('div')
-        .style('position', 'absolute')
-        .style('background', 'rgba(15,23,42,0.95)')
-        .style('border', '1px solid rgba(255,255,255,0.1)')
-        .style('border-radius', '8px')
-        .style('padding', '10px 14px')
-        .style('font-size', '12px')
-        .style('color', '#f1f5f9')
-        .style('max-width', '280px')
-        .style('pointer-events', 'none')
-        .style('display', 'none')
-        .style('z-index', '1000')
-        .style('font-family', "'Noto Sans JP', sans-serif");
+      document.getElementById('goal-detail').innerHTML = `
+        <div class="goal-detail-main">
+          <div>
+            <div class="goal-state-box">
+              <div class="goal-state-title">最新ステータス</div>
+              <div class="goal-list-meta" style="margin-bottom:10px;">
+                <span class="goal-chip ${statusClass(status)}">${escapeHtml(status)}</span>
+                <span class="goal-chip">${escapeHtml(formatGoalDate(model.lastDate))}</span>
+                <span class="goal-chip">${escapeHtml(goal.context || 'shared')}</span>
+              </div>
+              <div class="goal-state-text">${escapeHtml(currentState)}</div>
+            </div>
 
-      node.on('mouseover', (event, d) => {
-        tooltip.style('display', 'block')
-          .html(`<strong>${d.label}</strong><br><span style="color:#94a3b8">${d.type}</span><br>${d.detail || ''}`);
-      })
-        .on('mousemove', (event) => {
-          tooltip.style('left', (event.pageX + 12) + 'px').style('top', (event.pageY - 12) + 'px');
-        })
-        .on('mouseout', () => tooltip.style('display', 'none'));
+            ${goal.detail && goal.detail !== currentState ? `
+              <div class="goal-state-box" style="border-left-color:#a78bfa;">
+                <div class="goal-state-title">背景</div>
+                <div class="goal-state-text">${escapeHtml(goal.detail)}</div>
+              </div>` : ''}
 
-      simulation.on('tick', () => {
-        link.attr('x1', d => d.source.x).attr('y1', d => d.source.y)
-          .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
-        node.attr('transform', d => `translate(${d.x},${d.y})`);
-      });
+            <div class="goal-section-title">経緯タイムライン</div>
+            <div class="goal-timeline">${timelineHtml}</div>
+          </div>
+
+          <div>
+            <div class="goal-section-title" style="margin-top:0;">困っていること</div>
+            <div class="goal-side-list">${blockersHtml}</div>
+
+            <div class="goal-section-title">関連する情報</div>
+            <div class="goal-side-list">${relatedHtml}</div>
+          </div>
+        </div>`;
     }
 
     // ── 仕事ビュー描画 ──
